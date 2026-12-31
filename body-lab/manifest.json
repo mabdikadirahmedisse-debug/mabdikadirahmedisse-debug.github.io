@@ -1,0 +1,16 @@
+{
+ "name": "Body lab",
+ "short_name": "Body lab",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#3a0f1e",
+ "theme_color": "#3a0f1e",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

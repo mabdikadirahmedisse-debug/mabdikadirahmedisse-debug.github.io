@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mixing book</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Mixing book">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap">
+<style>
+/* a school lab notebook: marbled cover, squared paper, on a copper sulfate blue bench */
+:root{color-scheme:light;--bench:#1268c4;--ink:#17222d;--soft:#51606e;--line:#cfe0ec;--pink:#d51a70;--blue:#0f5cae;--hand:"Patrick Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bench);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,h3{font-family:var(--hand);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}sub,sup{font-size:.72em;line-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.book{max-width:1180px;margin:0 auto;padding:0 8px 14px;background-color:#101114;background-size:320px 320px;border-radius:0 0 14px 14px;position:relative}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px;flex-wrap:wrap}
+.plate{background:#fff;border:2px solid var(--ink);outline:2px solid #fff;border-radius:3px;padding:3px 16px 4px}
+.plate h1{font-size:28px}
+.tabs{display:flex;gap:6px}
+.tabs button{background:#fff;border-radius:8px;min-height:44px;padding:0 clamp(9px,3vw,16px);font-family:var(--hand);font-size:20px}@media(max-width:560px){.tabs{width:100%;display:grid;grid-template-columns:3fr 4fr 4fr 5fr 5.4fr;gap:5px}.tabs button{padding:0;font-size:18px}}
+.tabs button[aria-pressed=true]{background:var(--pink);color:#fff}
+.spread{display:grid;gap:0;position:relative;perspective:2200px}
+.page{background:#fff;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;padding:12px 14px 22px}
+.page:first-child{border-radius:6px 6px 0 0}.page:last-of-type{border-radius:0 0 6px 6px}
+@media(min-width:860px){.book{margin:22px auto;padding:0 18px 22px;border-radius:14px}.spread{grid-template-columns:1fr 1fr}.page{padding:20px 26px 30px;min-height:690px}.page:first-child{border-radius:8px 0 0 8px;box-shadow:inset -26px 0 26px -22px #0004}.page:last-of-type{border-radius:0 8px 8px 0;box-shadow:inset 26px 0 26px -22px #0004}}
+.leaf{position:absolute;inset:0;background:#fff;transform-origin:left;animation:leaf .62s ease-in forwards;pointer-events:none;border-radius:6px;box-shadow:0 0 30px #0003;z-index:3;backface-visibility:hidden}
+@media(min-width:860px){.leaf{left:50%}}
+@keyframes leaf{to{transform:rotateY(-112deg);opacity:.2}}
+</style>
+<div class="book" id="book">
+<header class="top"><div class="plate"><h1>Mixing book</h1></div>
+<nav class="tabs" id="tabs" aria-label="Parts of the book"><button data-v="mix">Mix</button><button data-v="pages">Pages</button><button data-v="tasks">Tasks</button><button data-v="danger">Dangers</button><button data-v="elements">Elements</button></nav></header>
+<main class="spread" id="spread"><section class="page" id="L" aria-label="Left page"></section><section class="page" id="R" aria-label="Right page"></section></main>
+</div>
+<style>
+/* the bench */
+#cv{display:block;width:100%;height:270px}@media(min-width:860px){#cv{height:330px}}
+.now{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:46px}
+.now p{font-family:var(--hand);font-size:21px;line-height:1.15}
+.empty{flex:none;border:2px solid var(--ink);background:#fff;border-radius:8px;min-height:44px;padding:0 13px;font-family:var(--hand);font-size:18px}.empty[disabled]{opacity:.35}.empty.why{background:var(--pink);border-color:var(--pink);color:#fff}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.cats button{background:#fff;border:2px solid #9db4c6;border-radius:8px;min-height:44px;font-size:clamp(13px,3.6vw,15.5px);line-height:1.1}
+.cats button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.cats .do{border-color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;margin-top:10px;align-items:end;align-content:start;min-height:128px}
+.shelf button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:14px;line-height:1.12;gap:3px;min-height:116px;border-bottom:8px solid #17222d;padding:0 2px 2px;overflow-wrap:break-word}
+.shelf button.in span{color:var(--pink);font-weight:700}.shelf svg{width:62px;height:76px;display:block}.shelf span{min-height:2.24em}.shelf button:active svg{transform:translateY(-5px)}
+.safe{font-size:14.5px;color:var(--soft);margin-top:12px}
+/* the periodic table */
+.spread.wide{grid-template-columns:1fr}.spread.wide .page{min-height:0;box-shadow:none;border-radius:0}
+.pt{overflow-x:auto;margin:10px -14px 0;padding:4px 14px 12px}.pt>div{display:grid;grid-template-columns:repeat(18,minmax(46px,1fr));gap:3px}
+.pt button,.pt i{min-height:52px;border-radius:5px;font-style:normal;text-align:center;line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;color:#17222d}.pt b{font-size:19px}.pt i{border:1.5px dashed #51606e;font-size:13px}
+.pt button[aria-pressed=true]{outline:4px solid var(--pink);outline-offset:-1px}
+.kk{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:14.5px;margin-top:6px}.kk span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-2px}
+.find{font:inherit;font-size:17px;border:2px solid var(--ink);border-radius:8px;min-height:46px;padding:0 13px;width:100%;max-width:340px;background:#fff;color:var(--ink);margin-top:8px}
+.hit{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.hit button{border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:8px;min-height:44px;padding:0 12px}
+.el{display:grid;gap:4px 34px}@media(min-width:860px){.el{grid-template-columns:330px 1fr}}
+.atom{width:100%;max-width:310px;display:block;margin:0 auto}.atom g{transform-origin:150px 150px;animation:sp 60s linear infinite}.atom g:nth-of-type(even){animation-direction:reverse}@keyframes sp{to{transform:rotate(360deg)}}
+.fx{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:6px 0 0}.fx dt{color:var(--soft)}.fx dd{margin:0;font-weight:700}
+/* a page of notes */
+.note h2{font-size:34px;color:var(--blue)}.note.new{animation:ink .8s ease-out}@keyframes ink{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 -10% 0)}}
+.mixd{font-size:15.5px;color:var(--soft);margin-bottom:4px}
+.note h3{font-size:22px;color:var(--pink);margin:15px 0 1px}
+.eq{font-size:21px;line-height:1.5;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px 12px;margin-top:3px;width:fit-content;max-width:100%}
+.eq i{font-style:normal;color:var(--pink)}.eq small{font-weight:400;font-size:13px;color:var(--soft)}.eq span{white-space:nowrap}
+.words{font-size:15.5px;color:var(--soft);margin-top:4px}
+.note.stop h2,.note.stop h3{color:#b3171d}
+.lv{display:inline-block;border-radius:5px;padding:1px 9px 2px;font-weight:700;font-size:14.5px;color:#fff;margin-right:7px}.l0{background:#23773f}.l1{background:#f2c230;color:#17222d}.l2{background:#c94f0c}.l3{background:#b3171d}
+.dg p{margin-top:7px}
+details{border-bottom:1px solid #9db4c6}summary{min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:17.5px}summary::-webkit-details-marker{display:none}summary::after{content:"+";margin-left:auto;font-family:var(--hand);font-size:24px;color:var(--pink)}details[open] summary::after{content:"−"}summary:focus-visible{outline:3px solid var(--pink)}details p{padding-bottom:9px}
+.row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.row button,.go{border:2px solid var(--ink);background:#fff;border-radius:8px;min-height:44px;padding:0 14px;font-family:var(--hand);font-size:19px}
+/* contents */
+.big{font-family:var(--hand);font-size:62px;line-height:1;color:var(--blue)}
+.ch{border-bottom:2px solid var(--ink);display:block}.ch>button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:50px;align-items:center;font-family:var(--hand);font-size:22px;line-height:1.1}.ch>button b{font-weight:400;color:var(--pink);flex:none}
+.ch p{font-size:15.5px;color:var(--soft);padding:0 0 10px}.ch li{list-style:none}.ch ul{margin:0;padding:0 0 10px}.ch li button{text-align:left;min-height:44px;width:100%;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.task{display:grid;grid-template-columns:34px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #9db4c6}.task svg{width:30px;height:30px}.task p{font-size:18px}.task button{color:var(--blue);text-decoration:underline;min-height:34px;font-size:15.5px}.task .h{font-size:15.5px;color:var(--soft)}
+</style>
+<script>
+// The chemistry. react(a, b) works out what happens for any two things on the shelf.
+const CH=(()=>{
+const lcm=(a,b)=>{let x=a,y=b;while(y)[x,y]=[y,x%y];return a*b/x},gcd=(a,b)=>b?gcd(b,a%b):a;
+// ions: charge, formula, name
+const C={H:[1,'H','hydrogen'],Na:[1,'Na','sodium'],K:[1,'K','potassium'],Ag:[1,'Ag','silver'],Ca:[2,'Ca','calcium'],Cu:[2,'Cu','copper(II)'],Pb:[2,'Pb','lead(II)'],Ba:[2,'Ba','barium'],Mg:[2,'Mg','magnesium'],Zn:[2,'Zn','zinc'],Fe2:[2,'Fe','iron(II)'],Fe3:[3,'Fe','iron(III)'],NH4:[1,'NH4','ammonium',1],Li:[1,'Li','lithium'],Al:[3,'Al','aluminium']};
+const A={Cl:[1,'Cl','chloride'],I:[1,'I','iodide'],NO3:[1,'NO3','nitrate',1],SO4:[2,'SO4','sulfate',1],CO3:[2,'CO3','carbonate',1],OH:[1,'OH','hydroxide',1],Ac:[1,'CH3COO','ethanoate',1]};
+const part=(s,n,poly)=>n===1?s:poly?`(${s})${n}`:s+n;
+const f=(c,a)=>{const q=lcm(C[c][0],A[a][0]),i=q/C[c][0],j=q/A[a][0];return a==='Ac'?part('CH3COO',j,1)+C[c][1]:part(C[c][1],i,C[c][3])+part(A[a][1],j,A[a][3])};
+const nm=(c,a)=>C[c][2]+' '+A[a][2],q=(c,a)=>lcm(C[c][0],A[a][0]);
+const ion=(k)=>C[k]?`${C[k][1]}^${C[k][0]>1?C[k][0]:''}+`:`${A[k][1]}^${A[k][0]>1?A[k][0]:''}-`;
+const SOL={Ag:{Cl:'#f4f4f1',I:'#f1e48a',CO3:'#efe6a8'},Pb:{Cl:'#f7f7f5',I:'#ffc400',SO4:'#f7f7f5',CO3:'#f7f7f5',OH:'#f4f6f6'},Ba:{SO4:'#fbfbfb',CO3:'#fbfbfb'},Ca:{CO3:'#fbfbfb'},Cu:{OH:'#58b7e8',CO3:'#4fc3a8'},Fe3:{OH:'#a3481b'},Zn:{OH:'#fbfbfb',CO3:'#fbfbfb'},Mg:{OH:'#fbfbfb',CO3:'#fbfbfb'},Fe2:{OH:'#6f9c74',CO3:'#c9d6c2'}};
+const solidName={'#f4f4f1':'white','#f7f7f5':'white','#f4f6f6':'white','#fbfbfb':'white','#f1e48a':'pale yellow','#efe6a8':'pale yellow','#ffc400':'golden yellow','#58b7e8':'light blue','#4fc3a8':'blue-green','#a3481b':'rusty brown','#6f9c74':'dirty green','#c9d6c2':'pale green'};
+const CLEAR='#e3f2f8',BLUE='#2f93e6',AMBER='#e39a2e',GREEN='#bfe3b4';
+const tint={Cu:BLUE,Fe3:AMBER,Fe2:GREEN};
+// the shelf
+const R={
+water:{n:'water',f:'H2O',g:'other',col:CLEAR,ph:7,s:'l',i:'Water. Its pH is 7, neutral.'},
+hcl:{n:'hydrochloric acid',f:'HCl',g:'acid',c:'H',a:'Cl',col:CLEAR,ph:1,s:'aq',i:'A strong acid. Your stomach makes it.'},
+h2so4:{n:'sulfuric acid',f:'H2SO4',g:'acid',c:'H',a:'SO4',col:CLEAR,ph:1,s:'aq',i:'A strong acid. It is in car batteries. Here it is dilute, which means mixed with a lot of water.'},
+hno3:{n:'nitric acid',f:'HNO3',g:'acid',c:'H',a:'NO3',col:CLEAR,ph:1,s:'aq',i:'A strong acid that is also a strong oxidiser. Factories use it to make fertiliser.'},
+vin:{n:'ethanoic acid',also:'vinegar',f:'CH3COOH',g:'acid',c:'H',a:'Ac',col:CLEAR,ph:3,s:'aq',i:'A weak acid. Vinegar is ethanoic acid in water.'},
+naoh:{n:'sodium hydroxide',f:'NaOH',g:'base',c:'Na',a:'OH',col:CLEAR,ph:14,s:'aq',i:'A strong base. It is in drain cleaner.'},
+koh:{n:'potassium hydroxide',f:'KOH',g:'base',c:'K',a:'OH',col:CLEAR,ph:14,s:'aq',i:'A strong base. It is used to make soft soap and is inside some batteries.'},
+caoh:{n:'calcium hydroxide',also:'limewater',f:'Ca(OH)2',g:'base',c:'Ca',a:'OH',col:CLEAR,ph:12,s:'aq',i:'A base. Its solution in water is called limewater.'},
+nh3:{n:'ammonia',also:'ammonia water',f:'NH3',g:'base',col:CLEAR,ph:11,s:'aq',i:'A weak base with a very sharp smell. It is in some window cleaners.'},
+cuo:{n:'copper(II) oxide',f:'CuO',g:'base',col:'#1d1d20',s:'s',look:'powder',i:'A black powder. It is a base that does not dissolve in water.'},
+caco3:{n:'calcium carbonate',also:'chalk',f:'CaCO3',g:'carb',c:'Ca',a:'CO3',col:'#f3f1ea',s:'s',look:'lumps',i:'Chalk, marble, limestone and eggshells are calcium carbonate.'},
+na2co3:{n:'sodium carbonate',also:'washing soda',f:'Na2CO3',g:'carb',c:'Na',a:'CO3',col:CLEAR,ph:11,s:'aq',i:'Washing soda. It makes water basic.'},
+nahco3:{n:'sodium hydrogencarbonate',also:'baking soda',f:'NaHCO3',g:'carb',col:CLEAR,ph:8,s:'aq',i:'Baking soda. It is a very weak base.'},
+cuso4:{n:'copper(II) sulfate',f:'CuSO4',g:'salt',c:'Cu',a:'SO4',col:BLUE,ph:4,s:'aq',i:'The blue colour comes from the copper ions, Cu²⁺.'},
+agno3:{n:'silver nitrate',f:'AgNO3',g:'salt',c:'Ag',a:'NO3',col:CLEAR,ph:6,s:'aq',i:'A clear solution. Chemists use it to test for chloride.'},
+nacl:{n:'sodium chloride',also:'table salt',f:'NaCl',g:'salt',c:'Na',a:'Cl',col:CLEAR,ph:7,s:'aq',i:'The salt you eat, dissolved in water.'},
+ki:{n:'potassium iodide',f:'KI',g:'salt',c:'K',a:'I',col:CLEAR,ph:7,s:'aq',i:'A clear solution of K⁺ and I⁻ ions.'},
+pb:{n:'lead(II) nitrate',f:'Pb(NO3)2',g:'salt',c:'Pb',a:'NO3',col:CLEAR,ph:4,s:'aq',i:'A clear solution. Lead compounds are poisonous, so here is a good place to use one.'},
+bacl2:{n:'barium chloride',f:'BaCl2',g:'salt',c:'Ba',a:'Cl',col:CLEAR,ph:7,s:'aq',i:'A clear, poisonous solution. Chemists use it to test for sulfate.'},
+cacl2:{n:'calcium chloride',f:'CaCl2',g:'salt',c:'Ca',a:'Cl',col:CLEAR,ph:7,s:'aq',i:'People put this salt on icy roads.'},
+mgso4:{n:'magnesium sulfate',also:'Epsom salt',f:'MgSO4',g:'salt',c:'Mg',a:'SO4',col:CLEAR,ph:7,s:'aq',i:'Epsom salt. Some people put it in a warm bath.'},
+znso4:{n:'zinc sulfate',f:'ZnSO4',g:'salt',c:'Zn',a:'SO4',col:CLEAR,ph:5,s:'aq',i:'A clear solution with Zn²⁺ ions.'},
+feso4:{n:'iron(II) sulfate',f:'FeSO4',g:'salt',c:'Fe2',a:'SO4',col:GREEN,ph:4,s:'aq',i:'The pale green colour comes from Fe²⁺ ions. Some iron tablets have it.'},
+nh4cl:{n:'ammonium chloride',f:'NH4Cl',g:'salt',c:'NH4',a:'Cl',col:CLEAR,ph:5,s:'aq',i:'A salt with the NH₄⁺ ion. The ion is made of 5 atoms and has one positive charge.'},
+fecl3:{n:'iron(III) chloride',f:'FeCl3',g:'salt',c:'Fe3',a:'Cl',col:AMBER,ph:2,s:'aq',i:'The yellow-brown colour comes from Fe³⁺ ions.'},
+mg:{n:'magnesium',f:'Mg',g:'metal',m:'Mg',col:'#c9ced3',s:'s',look:'strip',i:'A light, reactive metal.'},
+zn:{n:'zinc',f:'Zn',g:'metal',m:'Zn',col:'#a9b4bd',s:'s',look:'strip',i:'A metal in the middle of the reactivity series.'},
+fe:{n:'iron',f:'Fe',g:'metal',m:'Fe2',col:'#7d8287',s:'s',look:'strip',i:'The metal in steel. In these reactions it usually becomes Fe²⁺.'},
+cu:{n:'copper',f:'Cu',g:'metal',m:'Cu',col:'#c8733a',s:'s',look:'strip',i:'A metal with low reactivity. That is why we use it for pipes and wires.'},
+al:{n:'aluminium',f:'Al',g:'metal',m:'Al',col:'#d3dade',s:'s',look:'strip',i:'A reactive metal that looks quiet, because a thin skin of aluminium oxide protects it.'},
+ag:{n:'silver',f:'Ag',g:'metal',m:'Ag',col:'#e3e7ea',s:'s',look:'strip',i:'A metal with very low reactivity. That is why it stays shiny in rings.'},
+ca:{n:'calcium',f:'Ca',g:'metal',m:'Ca',col:'#b9b9b4',s:'s',look:'lumps',i:'A reactive grey metal in group 2.'},
+li:{n:'lithium',f:'Li',g:'metal',m:'Li',col:'#c4c7ca',s:'s',look:'ball',i:'The lightest metal. It is in phone batteries.'},
+k:{n:'potassium',f:'K',g:'metal',m:'K',col:'#ccd2e0',s:'s',look:'ball',i:'A soft metal, even more reactive than sodium.'},
+kmno4:{n:'potassium manganate(VII)',also:'potassium permanganate',f:'KMnO4',g:'ox',col:'#7a1f8f',ph:7,s:'aq',i:'A strong oxidiser with a deep purple colour. A few crystals colour a whole bucket of water.'},
+bleach:{n:'bleach',f:'NaClO',g:'ox',col:'#eef6d8',ph:12,s:'aq',i:'Household bleach is sodium hypochlorite in water. It takes electrons from colours and germs, and that destroys them.'},
+h2o2:{n:'hydrogen peroxide',f:'H2O2',g:'ox',col:CLEAR,ph:5,s:'aq',i:'It looks like water, but it has one more oxygen atom. It slowly breaks down into water and oxygen.'},
+na:{n:'sodium',f:'Na',g:'metal',m:'Na',col:'#d5d8dc',s:'s',look:'ball',i:'A soft metal, so reactive that it is kept under oil.'},
+uni:{n:'universal indicator',f:'pH',g:'drop',col:'#5fa84a',s:'d',i:'Drops that show the pH with a colour: red for acids, green for neutral, purple for strong bases.'},
+phen:{n:'phenolphthalein',f:'ph.',g:'drop',col:CLEAR,s:'d',i:'Drops with no colour in acids and in water. They turn pink in bases.'},
+fire:{n:'flame',f:'',g:'other',s:'f'}};
+const SER=['K','Na','Li','Ba','Ca','Mg','Al','Zn','Fe2','Pb','H','Cu','Ag'],rank=m=>SER.indexOf(m),metal={Mg:'magnesium',Zn:'zinc',Fe2:'iron',Cu:'copper',Ag:'silver',Pb:'lead',Na:'sodium',Ba:'barium',Ca:'calcium',K:'potassium',Fe3:'iron',Li:'lithium',Al:'aluminium'};
+const metCol={Cu:'#b5562a',Ag:'#dfe4e8',Pb:'#6d747b',Zn:'#8f9aa3',Fe2:'#5d6267'};
+const red=(L,P)=>{const g=[...L,...P].reduce((x,t)=>gcd(x,t[0]),0);return[L,P].map(s=>s.map(t=>[t[0]/g,t[1],t[2],t[3]]))};
+const T=(n,id)=>[n,R[id].f,R[id].s,R[id].n],W=n=>[n,'H2O','l','water'],CO2=n=>[n,'CO2','g','carbon dioxide'],H2=n=>[n,'H2','g','hydrogen'];
+const done=(o,L,P)=>{const[l,p]=red(L,P);return{...o,L:l,P:p}};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const none=(why,o={})=>({k:'none',t:'Nothing happens',see:'No bubbles, no solid, no new colour.',why,...o});
+const stop=(t,why,o={})=>({k:'stop',t,see:'The book stops here. This one is only for reading.',why,help:'Move away and get fresh air. Tell an adult at once. If somebody cannot breathe well, call 112.',...o});
+const FUME={cl:{cloud:'#c9d64a',body:'Chlorine is a yellow-green gas. It joins with the water in your eyes, nose and lungs and makes acid there. It burns, and too much can kill.'},no2:{cloud:'#b5602a',body:'Nitrogen dioxide is a brown gas. You may feel almost fine at first, and then your lungs can fill with water hours later.'},cla:{cloud:'#dfe6c8',body:'Chloramine gas burns your eyes and throat and makes it hard to breathe.'}};
+const mixph=(x,y)=>{const p=[x.ph,y.ph].filter(v=>v!=null);if(!p.length)return null;const lo=Math.min(...p),hi=Math.max(...p);return lo<=3&&x.g!=='salt'&&y.g!=='salt'?lo:hi>=11?hi:lo<=3?lo:p.length===1?p[0]:hi>7&&lo>=6?hi:lo};
+const blend=(x,y)=>{const cs=[x,y].filter(r=>r.s==='aq'&&r.col!==CLEAR);return cs.length===2?'#7fa35a':cs[0]?.col||CLEAR};
+
+function ppt(X,Y,x,y,o={}){ // two solutions swap ions
+  const Q=lcm(q(x.c,x.a),q(y.c,y.a)),mk=(c,a)=>{const col=SOL[c]?.[a];return{c,a,col,t:[Q/q(c,a),f(c,a),col?'s':'aq',nm(c,a)]}};
+  const p=[mk(x.c,y.a),mk(y.c,x.a)];
+  for(const z of p)if(z.c==='H')z.t[3]={Cl:'hydrochloric acid',NO3:'nitric acid',SO4:'sulfuric acid',Ac:'ethanoic acid'}[z.a],z.t[1]=z.a==='Ac'?'CH3COOH':z.t[1];
+  const s=p.filter(z=>z.col);if(!s.length)return null;const z=s[0],o2=p.find(w=>w!==z);
+  const both=s.length>1;
+  const n1=lcm(C[z.c][0],A[z.a][0]);
+  const left=['H','Na','K'].includes(o2.c)||1?`${ion(o2.c)} and ${ion(o2.a)}`:'';
+  return done({k:'ppt',t:`${cap(solidName[z.col])} solid: ${nm(z.c,z.a)}`,see:`The liquid turns cloudy. A ${solidName[z.col]} solid forms and falls slowly to the bottom.`,ppt:z.col,liq:tint[o2.c]&&!both?tint[o2.c]:CLEAR,
+    ionic:[[[n1/C[z.c][0],ion(z.c),'aq'],[n1/A[z.a][0],ion(z.a),'aq']],[[1,f(z.c,z.a),'s']]],
+    why:`In water, the ions of both salts are free. When ${ion(z.c)} meets ${ion(z.a)}, they hold each other so strongly that water cannot pull them apart. So they leave the water as a solid. ${left} stay in the water and do not change. They are called spectator ions.`,
+    word:['precipitate','a solid that forms when two solutions are mixed'],...o},[T(Q/q(x.c,x.a),X),T(Q/q(y.c,y.a),Y)],p.map(w=>w.t));
+}
+function disp(M,S){ // metal + salt solution
+  const m=R[M],s=R[S],Q=lcm(C[m.m][0],q(s.c,s.a));
+  const lost=tint[s.c],now=tint[m.m]||CLEAR;
+  return done({k:'disp',t:`${cap(metal[s.c])} grows on the ${m.n}`,see:`A ${s.c==='Cu'?'red-brown':s.c==='Ag'?'shiny grey':'dull grey'} layer of ${metal[s.c]} covers the ${m.n}.${lost?` The ${s.c==='Cu'?'blue':'green'} colour slowly gets weaker${now===GREEN?' and turns pale green':''}.`:now!==CLEAR?' The liquid slowly turns blue.':''}`,coat:metCol[s.c],liq:now,ph:6,
+    ionic:[[[lcm(C[m.m][0],C[s.c][0])/C[m.m][0],m.f,'s'],[lcm(C[m.m][0],C[s.c][0])/C[s.c][0],ion(s.c),'aq']],[[lcm(C[m.m][0],C[s.c][0])/C[m.m][0],ion(m.m),'aq'],[lcm(C[m.m][0],C[s.c][0])/C[s.c][0],C[s.c][1],'s']]],
+    why:`${cap(m.n)} is more reactive than ${metal[s.c]}. It gives its electrons to the ${metal[s.c]} ions. ${cap(m.n)} loses electrons, so it is oxidised. The ${metal[s.c]} ions gain electrons, so they are reduced.`,
+    word:['displacement','a more reactive metal takes the place of a less reactive metal']},[T(Q/C[m.m][0],M),T(Q/q(s.c,s.a),S)],[[Q/q(m.m,s.a),f(m.m,s.a),'aq',nm(m.m,s.a)],[Q/C[s.c][0],C[s.c][1],'s',metal[s.c]]]);
+}
+const FLAMES={naoh:['yellow','#ffb300','Na'],na2co3:['yellow','#ffb300','Na'],nacl:['yellow','#ffb300','Na'],ki:['lilac','#b48cff','K'],bacl2:['pale green','#9be870','Ba'],caoh:['orange-red','#ff5a26','Ca'],koh:['lilac','#b48cff','K'],cacl2:['orange-red','#ff5a26','Ca']};
+function fire(X){const x=R[X];
+  if(FLAMES[X]){const[w,c,i]=FLAMES[X];return{k:'fire',sub:'flame',t:`The flame turns ${w}`,see:`A little ${x.n} on a wire makes the flame ${w}.`,flame:c,why:`The heat gives energy to electrons in the ${metal[i]}. They jump up to a higher level. When they fall back, they give the energy out as light. Every metal has its own colour, and ${metal[i]} gives ${w}.`,word:['flame test','using the colour of a flame to find which metal is there'],life:i==='Na'?'Old yellow street lamps have sodium inside.':i==='Ba'?'Barium makes the green in fireworks.':i==='Ca'?'Calcium makes orange-red in fireworks.':''}}
+  const B={mg:[2,'MgO','magnesium oxide','Very bright white light. A white powder is left.','#ffffff','#f7f7f5','Never look straight at burning magnesium. The light can hurt your eyes.'],zn:[2,'ZnO','zinc oxide','A blue-green flame. The powder is yellow when hot and white when cold.','#7fe3d0','#f3f2df',''],cu:[2,'CuO','copper(II) oxide','The red-brown copper slowly turns black.','#5aa7ff','#1d1d20','']}[X];
+  if(B)return done({k:'fire',sub:'burn',t:`${cap(x.n)} joins with oxygen`,see:B[3],flame:B[4],left:B[5],heat:2,why:`The metal gives electrons to oxygen from the air. Each ${metal[x.m]} atom loses 2 electrons and each oxygen atom gains 2. The new substance is an oxide.`,word:['oxidation','losing electrons. Joining with oxygen is one example'],life:B[6]},[T(2,X),[1,'O2','g','oxygen']],[[2,B[1],'s',B[2]]]);
+  if(X==='fe')return done({k:'fire',sub:'burn',t:'Iron throws sparks',see:'Fine iron powder makes orange sparks. A black solid is left.',flame:'#ffa53a',left:'#26262b',sparks:1,heat:2,why:'Iron joins with oxygen from the air. A thick iron nail does not burn, but fine powder does, because much more of the iron touches the air.',word:['surface area','how much of a solid touches the other substance. More surface area makes a reaction faster'],life:'Sparklers on birthday cakes use iron powder.'},[T(3,X),[2,'O2','g','oxygen']],[[1,'Fe3O4','s','iron(II,III) oxide']]);
+  if(X==='na')return done({k:'fire',sub:'burn',t:'Sodium burns yellow',see:'A strong yellow flame. A pale yellow solid is left.',flame:'#ffb300',left:'#f1ecc0',heat:2,why:'Sodium has 1 electron in its outer shell and loses it very easily. Oxygen takes it.',word:['alkali metal','a metal in group 1, with 1 electron in its outer shell'],life:'Only teachers do this one.'},[T(2,X),[1,'O2','g','oxygen']],[[1,'Na2O2','s','sodium peroxide']]);
+  if(X==='caco3')return done({k:'fire',sub:'heat',t:'Chalk breaks into two substances',see:'It needs very strong heat. The solid still looks white, but it is a new substance now. A gas you cannot see leaves.',left:'#fbfbfb',flame:'#5aa7ff',why:'One substance becomes two: calcium oxide and carbon dioxide. The heat gives the energy to break it. This reaction takes in energy, so it is endothermic.',word:['thermal decomposition','heat breaks one substance into two or more'],life:'This is how cement factories make lime.'},[T(1,X)],[[1,'CaO','s','calcium oxide'],CO2(1)]);
+  if(X==='nahco3')return done({k:'fire',sub:'heat',t:'Baking soda gives off gas',see:'The dry white powder moves as gas leaves it. Drops of water form on cold glass above it.',left:'#fbfbfb',flame:'#5aa7ff',why:'Heat breaks sodium hydrogencarbonate into sodium carbonate, water and carbon dioxide.',word:['thermal decomposition','heat breaks one substance into two or more'],life:'In the oven, this gas makes cakes rise.'},[[2,'NaHCO3','s','sodium hydrogencarbonate']],[[1,'Na2CO3','s','sodium carbonate'],[1,'H2O','g','water'],CO2(1)]);
+  if(X==='cuso4')return done({k:'fire',sub:'heat',t:'Blue crystals turn white',see:'Blue copper sulfate crystals lose their water and become a white powder.',left:'#eef4f7',flame:'#5aa7ff',why:'Water is part of the blue crystal. Heat drives this water out, and the blue colour goes with it. Add a drop of water and it turns blue again, so the change is reversible.',word:['water of crystallisation','water that is part of a crystal'],life:'Chemists use the white powder to test if a liquid contains water.'},[[1,'CuSO4·5H2O','s','blue copper(II) sulfate']],[[1,'CuSO4','s','white copper(II) sulfate'],[5,'H2O','g','water']]);
+  if(X==='water')return{k:'fire',sub:'boil',t:'The water boils',see:'Bubbles rise and steam leaves the glass.',boil:1,L:[[1,'H2O','l','water']],P:[[1,'H2O','g','steam']],why:'The bubbles are water as a gas. The molecules move apart, but each one is still H₂O. No new substance forms, so this is a physical change, not a chemical reaction.',word:['physical change','a change where no new substance forms']};
+  if(X==='cuo')return none('Copper(II) oxide is already joined with oxygen. The copper has no more electrons that it gives to oxygen here, so it does not burn.');
+  if(X==='li')return done({k:'fire',sub:'burn',t:'Lithium burns deep red',see:'A strong red flame. A white solid is left.',flame:'#e6163f',left:'#f7f7f5',heat:2,why:'Lithium has 1 electron in its outer shell and gives it to oxygen.',word:['alkali metal','a metal in group 1, with 1 electron in its outer shell'],life:'Lithium makes the red in some fireworks.'},[T(4,X),[1,'O2','g','oxygen']],[[2,'Li2O','s','lithium oxide']]);
+  if(X==='k')return done({k:'fire',sub:'burn',t:'Potassium burns lilac',see:'It catches fire very fast, with a lilac flame.',flame:'#b48cff',left:'#f1e3a6',heat:2,why:'Its outer electron is far from the nucleus, so it leaves even more easily than in sodium.',word:['shielding','inner electrons weaken the pull of the nucleus on the outer electron'],life:'Only teachers do this one.'},[T(1,X),[1,'O2','g','oxygen']],[[1,'KO2','s','potassium superoxide']]);
+  if(X==='ca')return done({k:'fire',sub:'burn',t:'Calcium burns orange-red',see:'A bright orange-red flame. A white solid is left.',flame:'#ff5a26',left:'#f7f7f5',heat:2,why:'Each calcium atom gives 2 electrons to an oxygen atom.',word:['oxidation','losing electrons. Joining with oxygen is one example']},[T(2,X),[1,'O2','g','oxygen']],[[2,'CaO','s','calcium oxide']]);
+  if(X==='nh4cl')return done({k:'fire',sub:'heat',t:'The solid turns into two gases',see:'The white solid gets smaller. Higher up, where it is cold, white smoke and white solid appear again.',left:'#fbfbfb',flame:'#5aa7ff',why:'Heat breaks ammonium chloride into ammonia and hydrogen chloride. When the two gases cool, they join again. So this reaction goes both ways: it is reversible.',word:['reversible reaction','a reaction that can go forwards and backwards'],dg:'Both gases hurt your nose and lungs.'},[[1,'NH4Cl','s','ammonium chloride']],[[1,'NH3','g','ammonia'],[1,'HCl','g','hydrogen chloride']]);
+  if(X==='al')return none('The metal inside melts, but its skin of aluminium oxide holds it and keeps the air out. So a piece of foil does not burn here.',{see:'The foil goes soft and hangs down. It does not catch fire.'});
+  if(X==='ag')return none('Silver does not give its electrons to oxygen easily, so it does not burn. It can only melt.');
+  if(X==='mgso4'||X==='znso4')return none(`The flame gives energy to the electrons in ${metal[x.c]} too, but the light they give out is not a colour you can see here.`);
+  if(x.g==='acid')return stop('Never heat an acid like this','Hot acid can jump out of the glass, and its fumes go into the air.',{id:'acid_fire',body:'Acid fumes burn your eyes, nose and lungs. Hot acid on skin burns much faster than cold acid.',real:'In a lab this is done only inside a fume cupboard, a glass box that sucks the fumes away.'});
+  if(X==='agno3'||X==='pb')return stop('A brown poisonous gas: nitrogen dioxide','Heat breaks many nitrates, and one of the products is nitrogen dioxide.',{id:'nitrate_fire',...FUME.no2,real:'Only teachers do this, inside a fume cupboard.'});
+  if(X==='bleach')return stop('Never heat bleach','Heat breaks bleach down faster, and its fumes go into the air.',{id:'bleach_fire',cloud:'#c9d64a',body:'The fumes burn your eyes, nose and lungs.',real:'This is why the bottle says: use cold water, not hot water.'});
+  if(X==='kmno4'||X==='h2o2')return stop('An oxidiser near a flame','An oxidiser gives oxygen away. With more oxygen, a small fire can become a big fire very fast.',{id:'ox_fire',body:'The danger is burns, and a fire that you cannot stop.',real:'Look for the sign with a flame over a circle. It means: keep away from fire and from things that burn.',help:'Move away. Tell an adult at once. For a fire, get everybody out and call 112.'});
+  return stop('Bad fumes from a hot substance',`Hot ${x.n} gives off fumes.`,{id:'fume_fire',cloud:'#dfe3e6',body:X==='nh3'?'Ammonia gas burns your eyes and nose at once.':'The fumes are acidic. They burn your eyes, nose and lungs.',real:'Chemists do this only inside a fume cupboard.'});
+}
+const UNI=['#d8232a','#e0402a','#ec6b2c','#f39a2b','#f7bf2f','#f2dc3a','#c3d94a','#4fae4a','#2f9a7a','#1f8a97','#2470b5','#3a4fb0','#4b3aa3','#5a2d91','#4f2280'];
+const uni=p=>UNI[Math.round(p)],uw=p=>p<=2?'red':p<=4?'orange':p<=6?'yellow':p<=7?'green':p<=10?'blue-green':p<=12?'blue':'purple';
+function drop(D,X){const x=R[X];
+  if(X==='na')return none('Put water in the glass first, then sodium, then the drops.');
+  if(X==='bleach')return{k:'redox',id:'bleach_drop',t:'The colour appears, then disappears',see:`${D==='uni'?'The liquid turns blue':'The liquid turns pink'} for a moment. Then it has no colour.`,liq:'#f3f7e6',ph:null,why:'Bleach is basic, so the indicator shows its base colour. But bleach also takes electrons from the dye and breaks its molecules. A broken dye has no colour.',word:['oxidising agent','a substance that takes electrons from another substance'],life:'This is how bleach makes white clothes white, and why one drop ruins a blue shirt.'};
+  if(X==='kmno4')return none('The deep purple of this solution hides the colour of the drops. You cannot read an indicator here.',{liq:x.col});
+  if(['li','k','ca'].includes(X))return none(`Put water in the glass first, then ${x.n}, then the drops.`);
+  if(x.s==='s')return none(`An indicator needs a solution. ${cap(x.n)} is a solid that does not dissolve in water, so the drops have nothing to show.`);
+  const p=x.ph,kind=p<6?'acidic':p<=7?(p<7?'very slightly acidic':'neutral'):'basic';
+  const own=x.col!==CLEAR?` The liquid had its own colour, so in a real lab this is hard to read.`:'';
+  if(D==='uni')return{k:'ind',t:`${cap(uw(p))}: pH about ${p}`,see:`The liquid turns ${uw(p)}.${own}`,liq:uni(p),ph:p,why:p<6?'The pH is below 7. There are more H⁺ ions than OH⁻ ions in the water. H⁺ ions make a solution acidic.':p<=7?'H⁺ ions and OH⁻ ions are almost equal, so the solution is close to neutral.':'The pH is above 7. There are more OH⁻ ions than H⁺ ions in the water. OH⁻ ions make a solution basic.',word:['pH','a number that shows how acidic or basic a solution is. 7 is neutral']};
+  const on=p>=9;return{k:'ind',t:on?'It turns pink':'It stays without colour',see:on?'The clear liquid turns bright pink.':X==='nahco3'?'Almost no colour. Maybe a very pale pink.':'No pink at all.'+own,liq:on?'#ec2f8c':x.col,ph:p,why:on?`Phenolphthalein is pink when the pH is above about 9. ${cap(x.n)} has a pH of about ${p}.`:`This solution is ${kind}, with a pH of about ${p}. Phenolphthalein turns pink only when the pH is above about 9.`,word:['indicator','a substance that changes colour with pH']};
+}
+const O=['water','hcl','h2so4','hno3','vin','naoh','koh','caoh','nh3','cuo','caco3','na2co3','nahco3','cuso4','agno3','nacl','ki','pb','bacl2','cacl2','mgso4','znso4','feso4','nh4cl','fecl3','kmno4','bleach','h2o2','mg','zn','fe','cu','al','ag','ca','li','na','k','uni','phen','fire'];
+const SLOW={Ag_SO4:'Silver sulfate',Ca_SO4:'Calcium sulfate',Ca_OH:'Calcium hydroxide'};
+const slow=(x,y)=>x.c&&y.c?SLOW[x.c+'_'+y.a]||SLOW[y.c+'_'+x.a]:null;
+function react(a,b){
+  if(a===b)return none('It is the same substance, so you only have more of it.');
+  
+  const[X,Y]=[a,b].sort((i,j)=>O.indexOf(i)-O.indexOf(j)),x=R[X],y=R[Y],is=(p,r)=>X===p&&Y===r,wet=r=>r.s==='aq'||r.s==='l';
+  if(Y==='fire')return x.s==='d'?none('There is only a little water and dye here. Put another substance in the glass first.'):fire(X);
+  if(y.g==='drop')return x.g==='drop'?none('Two indicators, but nothing to test. Add an acid or a base.'):drop(Y,X);
+  const mx={ph:mixph(x,y),liq:blend(x,y)};
+  // the most reactive metals go for water first
+  if(['li','na','k','ca'].includes(Y)){const ca=Y==='ca';
+    if(x.g==='acid'&&(!ca||X==='hno3'))return stop(ca?'Nitric acid and metals: poisonous gas':'A group 1 metal in acid can explode',ca?'Nitric acid is not like other acids. With most metals it does not make hydrogen. It makes brown nitrogen dioxide.':`${cap(y.n)} already reacts violently with water. An acid has many more H⁺ ions, so the reaction is far faster. All the heat comes at once, and the hydrogen catches fire.`,ca?{id:'hno3_metal',...FUME.no2,real:'People who clean metal with nitric acid have been hurt this way.'}:{id:'alkali_acid',flash:1,body:'Hot acid and burning metal fly out of the glass. They can burn your skin and your eyes.',real:'No school does this one, not even the teacher.',help:'Move away and tell an adult. Wash acid off your skin with a lot of cool water. Call 112.'});
+    if(x.g==='ox')return stop('A very reactive metal with an oxidiser',`${cap(y.n)} wants to give electrons. ${cap(x.n)} wants to take them. Together they react so fast that it can explode.`,{id:'alkali_ox',flash:1,body:'The danger is an explosion and burns.',real:'This is why labs keep oxidisers and reactive metals in different cupboards.'});
+    if(wet(x)&&x.g!=='acid'){const M=C[y.m][1],o={li:['Lithium fizzes on the water','It floats and fizzes steadily. It does not melt.',2],na:['Sodium runs on the water','The sodium melts into a silver ball, floats, and races around with a hiss until it is gone.',3],k:['Potassium catches fire on water','It races around and burns with a lilac flame. At the end it can pop and throw hot drops.',3],ca:['Calcium fizzes and the water turns milky','It sinks, makes many bubbles, and the water becomes cloudy white.',2.5]}[Y];
+      return done({k:'redox',id:Y+'_water',t:o[0],see:o[1],gas:o[2],ball:!ca,eat:ca,flash:Y==='k'?.6:0,heat:2,liq:x.col,ppt:ca?'#fbfbfb':null,ph:ca?12:14,ionic:null,why:`${cap(y.n)} gives ${ca?'2 electrons':'1 electron'} away very easily. Water takes ${ca?'them':'it'}, and hydrogen gas forms. The liquid becomes basic.${ca?' Calcium hydroxide dissolves only a little, so you see it as a white cloud.':Y==='k'?' The heat is enough to light the hydrogen.':''}${X==='water'?'':` The glass has ${x.n} in it, but the ${y.n} reacts with the water of the solution first.`}`,word:['exothermic','a reaction that gives out heat'],life:X==='water'?'Now add phenolphthalein to the glass. It turns pink.':Y==='k'||Y==='na'||Y==='li'?'In group 1, reactivity goes up as you go down: Li, then Na, then K.':'',dg:'The hydrogen can burn, and the liquid that is left is a strong base.'},ca?[T(1,Y),W(2)]:[T(2,Y),W(2)],ca?[[1,'Ca(OH)2','aq','calcium hydroxide'],H2(1)]:[[2,M+'OH','aq',y.n+' hydroxide'],H2(1)])}
+    if(x.s==='s')return none(`Both are dry solids here. ${cap(y.n)} needs water or another liquid to react with.`);
+  }
+  // bleach: one rule for almost everything
+  if(X==='bleach'||Y==='bleach'){const o=X==='bleach'?y:x,O2=X==='bleach'?Y:X;
+    if(O2==='water')return none('The bleach only gets weaker. Bleach with cold water is the only mix that is allowed at home.',{...mx,liq:'#f4f8ea',t:'It is only diluted',word:['dilute','to add water to a solution']});
+    if(o.g==='acid'||O2==='fecl3')return stop('A poisonous gas: chlorine',`${o.g==='acid'?'The acid':'Iron(III) chloride makes the water acidic. That'} gives H⁺ to the bleach, and chlorine gas leaves the liquid.`,{id:'bleach_acid',...FUME.cl,real:'This happens in real bathrooms. Somebody uses bleach and then a toilet cleaner or a limescale remover, and those have acid in them. Vinegar does it too.'});
+    if(O2==='nh3'||O2==='nh4cl')return stop('A poisonous gas: chloramine','Bleach and ammonia react and make chloramine gas.',{id:'bleach_nh3',...FUME.cla,real:'Some window cleaners have ammonia. Urine has a little too, so be careful with bleach where a cat has been.'});
+    if(O2==='h2o2')return stop('Two oxidisers together','They react very fast and give off a lot of oxygen and heat. In a closed bottle the pressure can break it.',{id:'bleach_h2o2',body:'The liquid can jump into your eyes.',real:'Both are cleaning liquids. Never pour one into the bottle of the other.'});
+    return stop('Bleach has one rule: only cold water',`Bleach is a strong oxidiser. With ${o.n} it is not safe to guess what comes out, so chemists follow a simple rule and do not mix it.`,{id:'bleach_any',body:'Bleach mixes can give off poisonous gas or get hot. Bleach alone already burns skin and eyes.',real:'Read the back of a bleach bottle. It says: do not mix with other products.'});
+  }
+  // hydrogen peroxide
+  if(X==='h2o2'||Y==='h2o2'){const o=X==='h2o2'?y:x,Z=X==='h2o2'?Y:X,cat=(g,see,x2='')=>done({k:'o2',t:'Oxygen bubbles out',see,gas:g,foam:g>2.5,liq:o.s==='aq'?o.col:CLEAR,ph:6,heat:g>2?1:0,why:`Hydrogen peroxide always breaks down slowly into water and oxygen. ${cap(o.n)} makes it much faster, but it is not used up. That is a catalyst.${x2}`,word:['catalyst','it makes a reaction faster and is not used up'],life:Z==='ki'?'Teachers add soap to this one and call it elephant toothpaste.':Z==='ag'?'Rockets have used silver and very strong peroxide to make hot gas.':''},[[2,'H2O2','aq','hydrogen peroxide']],[W(2),[1,'O2','g','oxygen']]);
+    if(Z==='water')return none('The peroxide only gets weaker.',{...mx,t:'It is only diluted',word:['dilute','to add water to a solution']});
+    if(o.g==='acid')return stop('Peroxide and acid: much stronger than both','An acid can turn peroxide into an even stronger oxidiser.',{id:'h2o2_acid',body:'It burns skin, eyes and lungs, and some of these mixes are not stable.',real:'People do this at home by mistake when they put vinegar and peroxide in one bottle. Use them one after the other, never together.'});
+    if(Z==='ki')return cat(3,'A lot of foam rises very fast and the glass gets warm. It looks a little yellow.',' (The yellow colour is a little iodine.)');
+    if(Z==='fecl3')return cat(2.4,'Many bubbles. The liquid stays yellow-brown.');
+    if(Z==='cuso4')return cat(.6,'Slow bubbles in the blue liquid.');
+    if(Z==='cuo')return cat(1.6,'Bubbles rise from the black powder. The powder does not get smaller.');
+    if(Z==='ag')return cat(1.8,'Bubbles cover the silver. The silver does not get smaller.');
+    if(Z==='kmno4')return done({k:'o2',t:'Fast fizzing, and the purple disappears',see:'It fizzes strongly. The purple colour goes and a brown solid forms.',gas:3,ppt:'#5b3d2a',liq:CLEAR,ph:10,heat:1,why:'Both are oxidisers, but manganate(VII) is stronger. It takes electrons from the peroxide. The peroxide becomes oxygen gas, and the purple ion becomes brown manganese(IV) oxide.',word:['redox','reduction and oxidation happen together: electrons move'],dg:'It is fast and hot. The liquid can jump out of the glass.'},[T(2,'kmno4'),[3,'H2O2','aq','hydrogen peroxide']],[[2,'MnO2','s','manganese(IV) oxide'],[2,'KOH','aq','potassium hydroxide'],W(2),[3,'O2','g','oxygen']]);
+    if(Z==='feso4')return done({k:'redox',t:'Pale green turns yellow-brown',see:'The liquid turns yellow-brown and gets cloudy.',ppt:'#a3481b',liq:AMBER,ph:3,ionic:[[[2,'Fe^2+','aq'],[1,'H2O2','aq']],[[2,'Fe^3+','aq'],[2,'OH^-','aq']]],why:'Peroxide takes one electron from each Fe²⁺ ion, so it becomes Fe³⁺. Losing electrons is oxidation. Some of the Fe³⁺ meets OH⁻ and falls out as a solid.',word:['oxidation','losing electrons']},[T(6,'feso4'),[3,'H2O2','aq','hydrogen peroxide']],[[2,'Fe2(SO4)3','aq','iron(III) sulfate'],[2,'Fe(OH)3','s','iron(III) hydroxide']]);
+    if(o.g==='base'||o.g==='carb'&&o.s==='aq')return none('In a base, peroxide breaks down a little faster. You may see a few small bubbles, but nothing more.',mx);
+    if(o.g==='metal')return none(`You may see a few tiny bubbles on the ${o.n}, but it is slow.`,mx);
+    return none('Peroxide needs something that gives or takes electrons, or a catalyst. This is neither.',mx);
+  }
+  // potassium manganate(VII)
+  if(X==='kmno4'||Y==='kmno4'){const o=X==='kmno4'?y:x,Z=X==='kmno4'?Y:X,P='#7a1f8f';
+    if(Z==='water')return none('The purple gets lighter, but one drop still colours a lot of water.',{liq:'#a04bb5',ph:7,t:'It is only diluted',word:['dilute','to add water to a solution']});
+    if(Z==='hcl')return stop('A poisonous gas: chlorine','Manganate(VII) takes electrons from the chloride ions of the acid. The chloride becomes chlorine gas.',{id:'kmno4_hcl',...FUME.cl,real:'Before they clean purple stains, lab workers check which acid is in the bottle.'});
+    if(o.g==='acid'&&Z!=='vin')return stop('An oxidiser with a strong acid','A strong acid makes manganate(VII) an even stronger oxidiser. The mix can react violently with paper, dust or anything that burns.',{id:'kmno4_acid',flash:1,body:'The danger is a sudden fire or an explosion, and burns.',real:'Labs keep oxidisers away from strong acids.'});
+    if(Z==='nh3'||Z==='nh4cl')return stop('An oxidiser with ammonia or ammonium','Ammonia gives electrons and manganate(VII) takes them. The dry product is not stable and can explode.',{id:'kmno4_nh3',flash:1,body:'The danger is an explosion.',real:'This is why warehouses never keep oxidisers and ammonium salts together.'});
+    if(Z==='ki')return done({k:'redox',t:'Purple turns brown',see:'The purple colour disappears. The liquid turns brown and a brown solid forms.',ppt:'#5b3d2a',liq:'#8a4a17',ph:12,why:'Iodide gives electrons to the purple manganate(VII) ion. Iodide becomes iodine. The purple ion becomes brown manganese(IV) oxide.',word:['redox','reduction and oxidation happen together: electrons move']},[T(6,'ki'),T(2,'kmno4'),W(4)],[[3,'I2','aq','iodine'],[2,'MnO2','s','manganese(IV) oxide'],[8,'KOH','aq','potassium hydroxide']]);
+    if(Z==='feso4')return done({k:'redox',t:'The purple colour disappears',see:'Each purple drop loses its colour. A brown solid forms.',ppt:'#7a4022',liq:'#f0dfb8',ph:2,why:'Fe²⁺ gives one electron and becomes Fe³⁺. The purple ion takes 3 electrons and becomes brown manganese(IV) oxide.',word:['redox','reduction and oxidation happen together: electrons move'],life:'With acid in it, chemists use this colour change to measure how much iron is in a tablet.'},[T(6,'feso4'),T(2,'kmno4'),W(14)],[[2,'MnO2','s','manganese(IV) oxide'],[6,'Fe(OH)3','s','iron(III) hydroxide'],[1,'K2SO4','aq','potassium sulfate'],[5,'H2SO4','aq','sulfuric acid']]);
+    if(o.g==='salt'||o.g==='base'||o.g==='carb')return none('Nothing here gives its electrons away easily, so the purple stays.',{...mx,liq:P});
+    if(Z==='vin')return none('Ethanoic acid does not give its electrons away easily, so the purple stays.',{...mx,liq:P});
+    return none('In a cold neutral solution this is so slow that the purple stays.',{...mx,liq:P});
+  }
+  if(X==='hcl'&&Y==='hno3')return stop('Two strong acids that dissolve gold','The strong, concentrated forms of these two acids make a mix called aqua regia, royal water. It gives off chlorine and other poisonous gases.',{id:'aqua',...FUME.cl,real:'Jewellers use it to clean gold, inside a fume cupboard. Never keep it in a closed bottle.'});
+  if(x.s==='s'&&y.s==='s')return none(x.g==='metal'&&y.g==='metal'?'Metals want to give electrons away. Two metals side by side have nobody to take them.':'Both are solids at room temperature. Their particles cannot move and meet, so nothing happens in the cold.');
+  // water
+  if(X==='water'){
+    if(y.g==='acid')return none(`The acid only gets weaker because there is more water. This is called diluting.`,{...mx,t:'It is only diluted',word:['dilute','to add water to a solution'],life:'In a real lab, always add acid to water, never water to acid. The heat can make it jump.'});
+    if(y.s==='aq')return none('The substance is already in water. You only made the solution weaker.',{...mx,t:'It is only diluted',word:['dilute','to add water to a solution']});
+    if(Y==='cu'||Y==='ag')return none(cap(y.n)+' is below hydrogen in the reactivity series. It cannot take the place of hydrogen in water.',mx);
+    if(y.g==='metal')return none(Y==='fe'?'Nothing you can see now. After some days in water and air, iron rusts.':`${cap(y.n)} reacts with cold water so slowly that you see almost nothing.`,mx);
+    return none(`${cap(y.n)} does not dissolve in water. It sinks to the bottom.`,{...mx,word:['insoluble','does not dissolve']});
+  }
+  if(X==='nh3'||Y==='nh3'){const o=X==='nh3'?y:x,Z=X==='nh3'?Y:X;
+    if(o.g==='acid'){const Q=q('H',o.a),v=Z==='vin';return done({k:'neut',t:'Ammonia and acid make a salt',see:'It looks like nothing happened, but the glass gets warm and the sharp smell goes away.',heat:1,liq:CLEAR,ph:v?7:5,ionic:v?[[[1,'NH3','aq'],[1,'CH3COOH','aq']],[[1,'NH4^+','aq'],[1,'CH3COO^-','aq']]]:[[[1,'NH3','aq'],[1,'H^+','aq']],[[1,'NH4^+','aq']]],why:'Ammonia takes H⁺ from the acid and becomes the ammonium ion, NH₄⁺. No water forms this time. Ammonia is a base because it takes H⁺, even though its formula has no OH.',word:['base','a substance that takes H⁺ from an acid'],life:'Many fertilisers are ammonium salts.'},[T(1,Z),T(Q,'nh3')],[[1,f('NH4',o.a),'aq',nm('NH4',o.a)]])}
+    if(Z==='agno3')return stop('This mix is dangerous to keep','Fresh, it is used once and thrown away. If somebody leaves it standing, it can slowly make a black solid that explodes when you touch it.',{id:'nh3_ag',flash:1,body:'The danger is an explosion next to your hands and face.',real:'This is why teachers wash this mix away at the end of the same lesson.',help:'Do not touch it or move it. Tell the teacher at once.'});
+    if(Z==='cuso4')return done({k:'ppt',t:'Deep royal blue',see:'First a light blue solid forms. With more ammonia it dissolves again, and the liquid turns deep blue.',liq:'#1f2fb0',ph:10,ionic:[[[1,'Cu^2+','aq'],[4,'NH3','aq']],[[1,'[Cu(NH3)4]^2+','aq']]],why:'Four ammonia molecules stand around each copper ion and hold it. This new ion dissolves well and has a much stronger colour.',word:['complex ion','a metal ion with molecules or ions joined around it'],life:'This is a famous test for copper.'},[T(1,'cuso4'),T(4,'nh3')],[[1,'[Cu(NH3)4]SO4','aq','tetraamminecopper(II) sulfate']]);
+    const col=o.g==='salt'&&SOL[o.c]?.OH;
+    if(col){const n=C[o.c][0],Q=q(o.c,o.a);return done({k:'ppt',t:`${cap(solidName[col])} solid: ${nm(o.c,'OH')}`,see:`The liquid turns cloudy. A ${solidName[col]} solid forms.${Z==='feso4'?' At the top, where it touches air, it slowly turns brown.':''}`,ppt:col,liq:CLEAR,ph:9,ionic:[[[1,ion(o.c),'aq'],[n,'NH3','aq'],[n,'H2O','l']],[[1,f(o.c,'OH'),'s'],[n,'NH4^+','aq']]],why:`Ammonia takes H⁺ from water, and OH⁻ is left. When OH⁻ meets ${ion(o.c)}, they form a solid that does not dissolve.`,word:['precipitate','a solid that forms when two solutions are mixed'],life:Z==='znso4'?'If you add too much ammonia, this white solid dissolves again.':''},[T(1,Z),T(Q,'nh3'),W(Q)],[[Q/n,f(o.c,'OH'),'s',nm(o.c,'OH')],[Q/q('NH4',o.a),f('NH4',o.a),'aq',nm('NH4',o.a)]])}
+    if(o.g==='base')return none('Both are bases. A base needs an acid to react with.',mx);
+    if(o.g==='metal')return none(`${cap(o.n)} needs H⁺ ions to give its electrons to. Ammonia water has almost none.`,mx);
+    return none('Ammonia is a weak base. Nothing here gives it H⁺, and no solid can form.',mx);
+  }
+  if(X==='agno3'&&Y==='feso4')return done({k:'redox',t:'Fine grey silver appears',see:'The liquid slowly turns grey and cloudy. Very small pieces of silver fall down.',ppt:'#a9afb5',liq:'#efdba9',ph:3,ionic:[[[1,'Ag^+','aq'],[1,'Fe^2+','aq']],[[1,'Ag','s'],[1,'Fe^3+','aq']]],why:'Fe²⁺ gives one electron to Ag⁺. Silver ions become silver metal, and Fe²⁺ becomes Fe³⁺.',word:['redox','reduction and oxidation happen together: electrons move']},[T(3,X),T(3,Y)],[[3,'Ag','s','silver'],[1,'Fe(NO3)3','aq','iron(III) nitrate'],[1,'Fe2(SO4)3','aq','iron(III) sulfate']]);
+  // aluminium and its oxide skin
+  if(Y==='al'){const skin='Aluminium is reactive, but a very thin skin of aluminium oxide covers it and nothing can touch the metal below.';
+    if(X==='hcl'||X==='h2so4')return done({k:'h2',t:'Aluminium waits, then fizzes',see:'Nothing at first. Then bubbles start, and it gets faster and warmer.',gas:2,eat:1,heat:1,liq:CLEAR,ph:4,ionic:[[[2,'Al','s'],[6,'H^+','aq']],[[2,'Al^3+','aq'],[3,'H2','g']]],why:'First the acid must dissolve the oxide skin. Then it reaches the metal. Each aluminium atom gives 3 electrons to H⁺ ions, and hydrogen forms.',word:['oxide layer','a thin skin of metal oxide that protects the metal'],dg:'It can suddenly get fast and hot.'},[T(6/q('H',x.a),X),T(2,Y)],[[X==='hcl'?2:1,f('Al',x.a),'aq',nm('Al',x.a)],H2(3)]);
+    if(X==='naoh'||X==='koh')return done({k:'h2',t:'Aluminium fizzes in a strong base',see:'Bubbles start slowly, then it gets fast and very hot. The metal disappears.',gas:3,eat:1,heat:2,liq:CLEAR,ph:14,why:'Most metals react only with acids. Aluminium is special: its oxide skin also dissolves in a strong base. Then the metal gives electrons to water and hydrogen forms.',word:['amphoteric','a substance that can react with acids and also with bases'],life:'Some drain cleaners use exactly this to make heat.',dg:'It makes a lot of heat and hydrogen gas. In a closed bottle the pressure can make it burst. That is why you never put drain cleaner in an aluminium pan.'},[T(2,X),T(2,Y),W(6)],[[2,X==='naoh'?'NaAl(OH)4':'KAl(OH)4','aq',(X==='naoh'?'sodium':'potassium')+' aluminate'],H2(3)]);
+    if(X==='fecl3')return done({k:'redox',t:'The skin breaks and it gets hot',see:'After a short wait the liquid bubbles and gets hot. The yellow-brown colour turns pale green.',gas:1,eat:1,heat:2,liq:GREEN,ph:4,ionic:[[[1,'Al','s'],[3,'Fe^3+','aq']],[[1,'Al^3+','aq'],[3,'Fe^2+','aq']]],why:'This solution is acidic and has chloride ions, and together they break the oxide skin. Then aluminium gives 3 electrons, one to each of three Fe³⁺ ions.',word:['oxide layer','a thin skin of metal oxide that protects the metal']},[T(3,X),T(1,Y)],[[1,'AlCl3','aq','aluminium chloride'],[3,'FeCl2','aq','iron(II) chloride']]);
+    if(x.s!=='s')return none(X==='hno3'?skin+' Nitric acid makes this skin even thicker, so the metal is safe inside.':skin,{...mx,word:['oxide layer','a thin skin of metal oxide that protects the metal']});
+  }
+  if(X==='hno3'&&y.g==='metal')return stop('Nitric acid and metals: poisonous gas','Nitric acid is not like other acids. With most metals it does not make hydrogen. It makes brown nitrogen dioxide. It even attacks copper and silver, and other acids cannot do that.',{id:'hno3_metal',...FUME.no2,real:'People who clean metal with nitric acid have been hurt this way.'});
+  if(y.c==='NH4'&&(X==='naoh'||X==='koh'||X==='caoh')){const n=X==='caoh'?2:1;return done({k:'neut',t:'A sharp smell: ammonia gas',see:'You see almost nothing, but a very sharp smell comes out, more if it is warm.',gas:.5,liq:CLEAR,ph:11,ionic:[[[1,'NH4^+','aq'],[1,'OH^-','aq']],[[1,'NH3','g'],[1,'H2O','l']]],why:'The ammonium ion gives H⁺ to OH⁻. Water forms, and ammonia is left. It leaves as a gas.',word:['ammonia test','damp red litmus paper turns blue in ammonia gas'],life:'This is the school test for ammonium ions.',dg:'Ammonia gas burns your nose and eyes.'},[T(1,X),T(n,Y)],[[n,'NH3','g','ammonia'],[1,f(x.c,'Cl'),'aq',nm(x.c,'Cl')],W(n)])}
+  if(x.c==='NH4'&&y.g==='metal')return none(Y==='mg'?'The ammonium ion is a very weak acid. With magnesium you may see a few slow bubbles.':'The ammonium ion is a very weak acid, too weak for this metal.',mx);
+  const sl=y.g==='salt'&&slow(x,y);if(sl&&!SOL[x.c]?.[y.a]&&!SOL[y.c]?.[x.a]&&!(x.g==='acid'&&y.g!=='salt'))return none(`${sl} dissolves only a little. In a weak solution you see nothing. In a strong one the liquid slowly turns a little cloudy.`,mx);
+  if(x.g==='acid'){
+    if(y.g==='acid')return none('Both are acids. Both give H⁺ ions to the water. An acid needs a base, a carbonate or a metal to react with.',mx);
+    if(Y==='cuo'){return done({k:'neut',t:`Black powder gives a blue liquid`,see:'The black powder slowly disappears. The liquid turns blue.',liq:BLUE,ph:4,eat:1,ionic:[[[1,'CuO','s'],[2,'H^+','aq']],[[1,'Cu^2+','aq'],[1,'H2O','l']]],why:`Copper(II) oxide is a base, even if it does not dissolve in water. The acid gives H⁺, and the oxide takes it to make water. Copper ions go into the water and make it blue.`,word:['base','a substance that takes H⁺ from an acid']},[T(2/q('H',x.a),X),T(1,Y)],[[2/q('Cu',x.a),f('Cu',x.a),'aq',nm('Cu',x.a)],W(1)])}
+    if(y.g==='base'){const Q=lcm(q('H',x.a),q(y.c,'OH')),w=X==='vin';return done({k:'neut',t:'Acid and base cancel each other',see:'It looks like nothing happened, but the glass gets warm.'+(X==='h2so4'&&Y==='caoh'?' It may look a little cloudy.':''),heat:1,liq:CLEAR,ph:w?9:7,ionic:w?[[[1,'CH3COOH','aq'],[1,'OH^-','aq']],[[1,'CH3COO^-','aq'],[1,'H2O','l']]]:[[[1,'H^+','aq'],[1,'OH^-','aq']],[[1,'H2O','l']]],why:w?'The acid gives H⁺ to OH⁻ and makes water. Ethanoic acid is weak, so the salt solution at the end is a little basic, not exactly 7.':`H⁺ from the acid joins OH⁻ from the base and makes water. The ions that are left make a salt: ${nm(y.c,x.a)}. With exactly the right amounts, the pH is 7.`,word:['neutralisation','an acid and a base react to give a salt and water'],life:X==='hcl'&&Y==='naoh'?'The salt you made is table salt. Add universal indicator to see the pH.':'Farmers put calcium hydroxide on soil that is too acidic.'.repeat(Y==='caoh'?1:0)},[T(Q/q('H',x.a),X),T(Q/q(y.c,'OH'),Y)],[[Q/q(y.c,x.a),f(y.c,x.a),'aq',nm(y.c,x.a)],W(Q)])}
+    if(y.g==='carb'){const h=Y==='nahco3',yq=h?1:2,Q=lcm(q('H',x.a),yq),c=h?'Na':y.c;return done({k:'co2',t:'It fizzes: carbon dioxide',see:`${y.s==='s'?'Bubbles come from the solid and it gets smaller.':'Many bubbles rise at once and foam up.'}${X==='h2so4'&&Y==='caco3'?' Then it slows down, because solid calcium sulfate covers the chalk.':''}`,gas:y.s==='s'?2:3,foam:y.s!=='s',eat:y.s==='s',liq:CLEAR,ph:6,why:`The acid gives H⁺ to the ${h?'hydrogencarbonate':'carbonate'}. That makes H₂CO₃, which breaks at once into water and carbon dioxide gas. The gas leaves as bubbles.`,word:['effervescence','the exam word for fizzing: bubbles of gas leave a liquid'],life:{vin_nahco3:'This is the school volcano, and it makes some cakes rise.',vin_caco3:'Vinegar dissolves an eggshell in one or two days.',hcl_caco3:'Acid rain damages marble statues in the same way.'}[X+'_'+Y]||''},[T(Q/q('H',x.a),X),T(Q/yq,Y)],[[Q/q(c,x.a),f(c,x.a),x.a==='SO4'&&c==='Ca'?'s':'aq',nm(c,x.a)],W(Q/(h?1:2)),CO2(Q/(h?1:2))])}
+    if(y.g==='metal'){if(Y==='cu'||Y==='ag')return none(cap(y.n)+' is below hydrogen in the reactivity series. It cannot push hydrogen out of an acid.',{...mx,word:['reactivity series','a list of metals from most reactive to least reactive']});
+      const Q=2,sp={mg:3,zn:2,fe:1,ca:3.3}[Y]-(X==='vin'?1:0);return done({k:'h2',t:`${cap(y.n)} makes hydrogen`,see:`${sp>=3?'Many bubbles, very fast. The metal disappears and the glass gets warm.':sp===2?'A steady stream of bubbles. The metal gets smaller.':sp===1?'Small, slow bubbles on the metal.':'Very slow. You must wait to see a few bubbles.'}`,gas:Math.max(.4,sp),eat:1,heat:sp>2?1:0,liq:tint[y.m]||CLEAR,ph:6,ionic:X==='vin'?null:[[[1,y.f,'s'],[2,'H^+','aq']],[[1,ion(y.m),'aq'],[1,'H2','g']]],why:`${cap(y.n)} is above hydrogen in the reactivity series. Each atom gives 2 electrons to 2 H⁺ ions. They become H₂, hydrogen gas. The metal is oxidised and H⁺ is reduced.${X==='vin'?' Ethanoic acid is weak, so it is slower than hydrochloric acid.':''}`,word:['reactivity series','a list of metals from most reactive to least reactive'],life:'To test for hydrogen, chemists bring a burning stick near. It makes a small pop.'},[T(2/q('H',x.a),X),T(1,Y)],[[2/q(y.m,x.a),f(y.m,x.a),'aq',nm(y.m,x.a)],H2(1)])}
+    if(X!=='vin'&&y.c&&SOL[y.c]?.[x.a])return{...ppt(X,Y,x,y),ph:1};
+    if(x.a===y.a)return none(`Both have the same ${A[x.a][2]} ion. Changing partners gives the same two substances again.`,mx);
+    return none(X==='vin'?'Ethanoic acid is weak. It has no strong reason to swap ions with this salt, and no solid or gas forms.':`If the ions change partners, you get ${nm(y.c,x.a)} and another acid. Both stay in the water, so no reaction shows.`,mx);
+  }
+  if(x.g==='base'){
+    if(X==='cuo')return none(y.g==='metal'?'':'Copper(II) oxide does not dissolve in water. It needs an acid to react.',{liq:y.col,ph:y.ph});
+    if(y.g==='base')return none(Y==='cuo'?'Both are bases. A base needs an acid to react with.':'Both are bases. Both give OH⁻ ions to the water. A base needs an acid to react with.',mx);
+    if(y.g==='metal')return none(Y==='zn'?'With this dilute, cold base you see nothing. Zinc does react with hot, strong sodium hydroxide.':`${cap(y.n)} needs H⁺ ions to give its electrons to. A base has almost none.`,mx);
+    if(Y==='caco3')return none('Calcium carbonate does not dissolve, and there is no acid to react with it.',mx);
+    if(is('caoh','na2co3'))return{...ppt(X,Y,x,y),ph:13};
+    if(Y==='na2co3'&&X!=='caoh')return none('Both make the water basic. The ions all stay in the water.',mx);
+    if(is('naoh','nahco3'))return done({k:'neut',t:'A hidden reaction',see:'You see nothing, but a new substance formed.',liq:CLEAR,ph:11,ionic:[[[1,'HCO3^-','aq'],[1,'OH^-','aq']],[[1,'CO3^2-','aq'],[1,'H2O','l']]],why:'Baking soda still has one H⁺ that it can give away. OH⁻ takes it and makes water. So here baking soda is the acid.',word:['amphoteric','a substance that can be an acid and also a base']},[T(1,X),T(1,Y)],[[1,'Na2CO3','aq','sodium carbonate'],W(1)]);
+    if(is('koh','nahco3'))return done({k:'neut',t:'A hidden reaction',see:'You see nothing, but new substances formed.',liq:CLEAR,ph:11,ionic:[[[1,'HCO3^-','aq'],[1,'OH^-','aq']],[[1,'CO3^2-','aq'],[1,'H2O','l']]],why:'Baking soda still has one H⁺ that it can give away. OH⁻ takes it and makes water. So here baking soda is the acid.',word:['amphoteric','a substance that can be an acid and also a base']},[T(2,X),T(2,Y)],[[1,'K2CO3','aq','potassium carbonate'],[1,'Na2CO3','aq','sodium carbonate'],W(2)]);
+    if(is('caoh','nahco3'))return done({k:'ppt',t:'White solid: calcium carbonate',see:'The liquid turns milky white. A white solid falls slowly.',ppt:'#fbfbfb',liq:CLEAR,ph:13,ionic:[[[1,'Ca^2+','aq'],[1,'OH^-','aq'],[1,'HCO3^-','aq']],[[1,'CaCO3','s'],[1,'H2O','l']]],why:'OH⁻ takes H⁺ from the hydrogencarbonate and makes carbonate. Then Ca²⁺ meets carbonate and they form chalk, which does not dissolve.',word:['precipitate','a solid that forms when two solutions are mixed']},[T(1,X),T(1,Y)],[[1,'CaCO3','s','calcium carbonate'],[1,'NaOH','aq','sodium hydroxide'],W(1)]);
+    if(Y==='agno3'){const n=X==='caoh'?1:2;return done({k:'ppt',t:'Brown solid: silver oxide',see:'A dark brown solid forms at once.',ppt:'#5a3a26',pw:'dark brown',liq:CLEAR,ph:8,ionic:[[[2,'Ag^+','aq'],[2,'OH^-','aq']],[[1,'Ag2O','s'],[1,'H2O','l']]],why:'You expect silver hydroxide, but it is not stable. It breaks at once into silver oxide and water.',word:['precipitate','a solid that forms when two solutions are mixed']},[T(n,X),T(2,Y)],[[1,'Ag2O','s','silver oxide'],[n===2?2:1,f(x.c,'NO3'),'aq',nm(x.c,'NO3')],W(1)])}
+    if(y.c&&SOL[y.c]?.OH){const r=ppt(X,Y,x,y,{ph:7});if((Y==='pb'||Y==='znso4')&&X!=='caoh')r.life='If you add too much of the base, the white solid dissolves again.';if(Y==='cuso4')r.life=X==='caoh'?'Farmers spray this blue mix on grapes against fungus.':'This test shows that a solution has copper ions in it.';if(Y==='feso4'){r.life='This test shows that a solution has Fe²⁺ ions in it.';r.see+=' At the top, where it touches air, it slowly turns brown.'}if(Y==='fecl3')r.life='This test shows that a solution has Fe³⁺ ions in it.';return r}
+    if(x.c===y.c)return none(`Both have the same ${C[x.c][2]} ion. Changing partners gives the same two substances again.`,mx);
+    return none(`If the ions change partners, you get ${nm(x.c,y.a)} and ${nm(y.c,'OH')}. Both stay in the water, so no reaction shows.`,mx);
+  }
+  if(x.g==='carb'){
+    if(Y==='fecl3'){const h=X==='nahco3',n=h?3:3,L=h?[T(3,X),T(1,Y)]:[T(3,X),T(2,Y),W(3)],c=X==='caco3';return done({k:'ppt',t:'Brown solid and bubbles',see:`A rusty brown solid forms and bubbles rise at the same time.${c?' With solid chalk it is slow.':''}`,ppt:'#a3481b',gas:c?.7:2,liq:CLEAR,ph:7,why:'You expect iron(III) carbonate, but it does not exist in water. Fe³⁺ makes the water acidic. The carbonate takes the H⁺ and becomes carbon dioxide, and Fe³⁺ keeps the OH⁻ and falls out as iron(III) hydroxide.',word:['precipitate','a solid that forms when two solutions are mixed']},L,h?[[1,'Fe(OH)3','s','iron(III) hydroxide'],[3,'NaCl','aq','sodium chloride'],CO2(3)]:[[2,'Fe(OH)3','s','iron(III) hydroxide'],c?[3,'CaCl2','aq','calcium chloride']:[6,'NaCl','aq','sodium chloride'],CO2(3)])}
+    if(X==='caco3')return none(y.s==='aq'?'Chalk does not dissolve, so its ions are locked in the solid. In a few minutes you see almost nothing.':'Nothing here can take the carbonate. It needs an acid.',{...mx,liq:y.col,word:['insoluble','does not dissolve']});
+    if(y.g==='carb')return none('Both are carbonates. Neither of them is a strong acid, so nothing takes the carbonate.',mx);
+    if(y.g==='metal')return none(`${cap(y.n)} needs H⁺ ions or ions of a less reactive metal. This solution has only Na⁺ and ${X==='nahco3'?'HCO₃⁻':'CO₃²⁻'}.`,mx);
+    if(X==='nahco3'&&Y==='mgso4')return none('Magnesium and hydrogencarbonate ions stay in cold water together. No solid forms until you heat it.',mx);
+    if(Y==='nh4cl')return none('No solid forms. You may smell a little ammonia.',mx);
+    if(y.c&&SOL[y.c]?.CO3){
+      if(X==='na2co3'){const r=ppt(X,Y,x,y,{ph:8});if(Y==='cuso4')r.life='The real solid is a mix of copper carbonate and copper hydroxide. School books write CuCO₃. Old copper roofs turn green in a similar way.';return r}
+      const z=y,Q=lcm(2,q(z.c,z.a)),col=SOL[z.c].CO3;return done({k:'ppt',t:`${cap(solidName[col])} solid and bubbles`,see:`A ${solidName[col]} solid forms, and a few bubbles rise.`,ppt:col,gas:1.5,liq:CLEAR,ph:7,ionic:[[[2/C[z.c][0],ion(z.c),'aq'],[2,'HCO3^-','aq']],[[1,f(z.c,'CO3'),'s'],[1,'CO2','g'],[1,'H2O','l']]],why:`Two hydrogencarbonate ions share the work. One gives its H⁺ to the other. One becomes carbonate and falls out with ${ion(z.c)}. The other becomes water and carbon dioxide gas.`,word:['precipitate','a solid that forms when two solutions are mixed']},[T(Q,X),T(Q/q(z.c,z.a),Y)],[[Q/q(z.c,'CO3'),f(z.c,'CO3'),'s',nm(z.c,'CO3')],[Q/q('Na',z.a),f('Na',z.a),'aq',nm('Na',z.a)],CO2(Q/2),W(Q/2)]);
+    }
+    return none('All the ions stay in the water. No solid and no gas can form.',mx);
+  }
+  if(x.g==='salt'&&y.g==='salt'){
+    if(is('cuso4','ki'))return done({k:'redox',t:'Brown liquid with iodine',see:'The liquid turns brown and a pale solid falls to the bottom.',ppt:'#efe9dc',liq:'#a5641f',ph:5,ionic:[[[2,'Cu^2+','aq'],[4,'I^-','aq']],[[2,'CuI','s'],[1,'I2','aq']]],why:'You expect the ions to swap, but electrons move. Iodide gives electrons to Cu²⁺. Copper changes from +2 to +1, so it is reduced. Iodide becomes iodine, so it is oxidised. Iodine makes the brown colour.',word:['redox','reduction and oxidation happen together: electrons move']},[T(2,X),T(4,Y)],[[2,'CuI','s','copper(I) iodide'],[1,'I2','aq','iodine'],[2,'K2SO4','aq','potassium sulfate']]);
+    if(is('ki','fecl3'))return done({k:'redox',t:'Dark brown iodine appears',see:'The yellow liquid turns dark brown.',liq:'#6f2f0e',ph:3,ionic:[[[2,'Fe^3+','aq'],[2,'I^-','aq']],[[2,'Fe^2+','aq'],[1,'I2','aq']]],why:'Iodide gives its electrons to Fe³⁺. Fe³⁺ becomes Fe²⁺, so it is reduced. Iodide becomes iodine, so it is oxidised.',word:['redox','reduction and oxidation happen together: electrons move']},[T(2,X),T(2,Y)],[[2,'FeCl2','aq','iron(II) chloride'],[1,'I2','aq','iodine'],[2,'KCl','aq','potassium chloride']]);
+    const r=ppt(X,Y,x,y);
+    if(r){if(is('ki','pb'))r.life='Teachers call this golden rain. If you heat it and let it cool, it falls again as shining gold crystals.';if(X==='agno3'&&Y!=='ki')r.life='This is the test for chloride ions: silver nitrate gives a white solid.';if(is('cuso4','bacl2'))r.life='This is the test for sulfate ions: barium chloride gives a white solid.';if(is('cuso4','bacl2'))r.liq=BLUE;if(is('nacl','pb'))r.life='Lead chloride dissolves in hot water and comes back when it cools.';return{...r,ph:mx.ph}}
+    const same=x.c===y.c||x.a===y.a;
+    return none(same?`Both have the same ${x.a===y.a?A[x.a][2]:C[x.c][2]} ion. Changing partners gives the same two salts again.`:`If the ions change partners, you get ${nm(x.c,y.a)} and ${nm(y.c,x.a)}. Both dissolve, so all four ions just stay in the water.`,{...mx,word:['soluble','can dissolve']});
+  }
+  if(y.g==='metal'){ // salt + metal
+    if(X==='fecl3'&&Y==='ag')return none('Silver holds its electrons strongly. Fe³⁺ cannot take many of them.',mx);
+    if(X==='fecl3'){const w=Y==='fe';return done({k:'redox',t:w?'The yellow colour turns pale green':Y==='cu'?'The liquid eats the copper':`${cap(y.n)} changes Fe³⁺ to Fe²⁺`,see:Y==='cu'?'The copper gets thinner. The liquid turns from yellow-brown to blue-green.':'The metal gets smaller and the yellow-brown colour turns pale green.',eat:1,liq:Y==='cu'?'#58b39a':GREEN,ph:4,ionic:[w?[[1,'Fe','s'],[2,'Fe^3+','aq']]:[[1,y.f,'s'],[2,'Fe^3+','aq']],w?[[3,'Fe^2+','aq']]:[[1,ion(y.m),'aq'],[2,'Fe^2+','aq']]],why:`Fe³⁺ takes electrons easily. ${cap(y.n)} gives 2 electrons, and two Fe³⁺ ions become Fe²⁺.${Y==='mg'||Y==='zn'?' With more metal, the reaction can go on and make iron.':''}`,word:['redox','reduction and oxidation happen together: electrons move'],life:Y==='cu'?'Factories use this to draw the copper lines on circuit boards.':''},[T(2,X),T(1,Y)],w?[[3,'FeCl2','aq','iron(II) chloride']]:[[1,f(y.m,'Cl'),'aq',nm(y.m,'Cl')],[2,'FeCl2','aq','iron(II) chloride']])}
+    if(rank(y.m)<rank(x.c)){const r=disp(Y,X);if(is('agno3','cu'))r.life='Under a microscope, the silver looks like small trees.';if(is('cuso4','fe'))r.life='This is the classic nail experiment. An iron nail comes out covered in copper.';if(is('pb','fe'))r.see+=' This one is slow.';return r}
+    return none(y.m===x.c?`The metal and the ions are both ${metal[x.c]}. Nothing can change.`:`${cap(y.n)} is less reactive than ${metal[x.c]}. It cannot give its electrons to ${ion(x.c)}, so it cannot take its place.`,{...mx,word:['reactivity series','a list of metals from most reactive to least reactive']});
+  }
+  return none('These two have no reason to react.',mx);
+}
+// some mixes share one page: every acid with bleach makes the same gas
+const key=(a,b)=>react(a,b).id||[a,b].sort().join('_');
+const CHAP=[['neut','Acids meet bases','an acid and a base'],['co2','Things that fizz','an acid and a carbonate'],['h2','Metals in acid','an acid and a metal'],['disp','Metals that take the place','a metal and a salt'],['ppt','Solids from clear liquids','two solutions'],['redox','Electrons move','try the oxidisers, iron(III) chloride, potassium iodide and the most reactive metals'],['o2','Peroxide makes oxygen','hydrogen peroxide and a catalyst'],['fire','Fire','one substance and the flame'],['ind','Colours of pH','one substance and the indicator drops'],['stop','Never mix these','bleach, nitric acid, oxidisers and group 1 metals are in many of these']];
+const ids=Object.keys(R),ALL={};ids.forEach((a,i)=>ids.slice(i+1).forEach(b=>{const r=react(a,b);if(r.k!=='none')ALL[key(a,b)]??=[a,b,r.k]}));
+// how dangerous each one is: 0 safe, 1 careful, 2 dangerous, 3 very dangerous
+const DG={water:[0,'Water is safe.',''],nacl:[0,'You eat it.','Too much is still bad for you.'],nahco3:[0,'You can eat a little in cakes.','It can sting in your eyes.'],caco3:[0,'It is in chalk and in some stomach tablets.','The dust can make you cough.'],mgso4:[0,'It is used in baths.','Do not eat it. It makes your stomach run.'],
+vin:[1,'Vinegar is weak, but strong ethanoic acid burns.','It stings eyes and small cuts.'],na2co3:[1,'It is a base, so it takes the oil out of your skin.','It hurts your eyes.'],cacl2:[1,'It gets hot when it dissolves and dries your skin.','It hurts your eyes.'],ki:[1,'A little is in some salt, but a lot is bad for you.','It can hurt your eyes.'],fe:[1,'The metal is safe. Fine powder can burn.','Sharp edges cut.'],cu:[1,'The metal is safe. Its compounds are poisonous.','Sharp edges cut.'],zn:[1,'The metal is safe. The smoke from burning zinc makes you ill.','Do not breathe the smoke.'],al:[1,'Foil is safe. Fine powder burns very strongly.','Never blow metal dust near a flame.'],ag:[1,'The metal is safe.','Its solutions stain skin black.'],uni:[1,'The dyes are dissolved in alcohol, and alcohol burns.','Keep it away from flames.'],phen:[1,'It is dissolved in alcohol, and alcohol burns.','Do not drink it.'],nh4cl:[1,'It is bad for you if you eat a lot.','It hurts your eyes.'],
+cuo:[2,'Copper compounds are poisonous if you swallow them, and very bad for fish.','Do not breathe the powder.'],caoh:[2,'It is a base that burns eyes badly.','Wash your eyes with water for a long time and see a doctor.'],cuso4:[2,'It is poisonous if you swallow it, and it kills fish and plants.','It can burn your eyes badly.'],znso4:[2,'It is poisonous if you swallow it.','It can burn your eyes badly.'],feso4:[2,'Too many iron tablets can kill a small child.','Keep it away from children.'],fecl3:[2,'It is acidic and burns skin and eyes.','It also leaves brown stains.'],h2o2:[2,'The weak one from a pharmacy is mild. The strong one burns skin white and helps fires.','Wash it off with a lot of water.'],mg:[2,'It burns so bright that it can hurt your eyes, and water makes the fire worse.','Never look straight at the flame.'],ca:[2,'It reacts with the water on your skin and gets hot.','Never pick it up with wet hands.'],
+hcl:[3,'A strong acid. It breaks down skin, and its fumes burn your nose.','Wash it off at once with a lot of cool water.'],h2so4:[3,'A strong acid. The concentrated one pulls water out of your skin and turns sugar into black carbon.','Wash it off at once with a lot of cool water. Always add acid to water, never water to acid.'],hno3:[3,'A strong acid and an oxidiser. It turns skin yellow and can make poisonous brown gas.','Wash it off at once with a lot of cool water.'],naoh:[3,'A strong base. It turns the fat in your skin into soap. It hurts less than acid at first, so people wash it off too late.','Wash it off for many minutes. In the eyes it can make you blind.'],koh:[3,'A strong base, like sodium hydroxide.','Wash it off for many minutes. In the eyes it can make you blind.'],nh3:[3,'The gas burns your eyes, nose and lungs.','Go to fresh air. Never use it with bleach.'],agno3:[3,'It burns eyes and stains skin black.','The black stains are tiny pieces of silver. They stay for days.'],pb:[3,'Lead is a poison that stays in your body. It hurts the brain, most of all in children.','Never touch it without gloves. Never pour it in the sink.'],bacl2:[3,'Barium ions stop muscles and the heart from working well. A small amount is enough.','Never pour from it near food.'],bleach:[3,'It burns eyes and skin, and with acid or ammonia it makes poisonous gas.','Use it only with cold water, and open a window.'],kmno4:[3,'A strong oxidiser. It can start a fire by itself with some liquids that burn.','It stains skin brown and burns eyes.'],li:[3,'It burns in water and in air, and normal fire extinguishers make it worse.','A broken phone battery burns because of lithium. Move away from it.'],na:[3,'It reacts violently with water, also the water in your skin.','It leaves a strong base behind, and that burns you a second time.'],k:[3,'It catches fire as soon as it touches water.','Old potassium can explode when you cut it.']};
+const LV=['Safe','Careful','Dangerous','Very dangerous'];
+return{DG,LV,R,react,key,CHAP,ALL,uni,uw,CLEAR,SER,metal}})();
+// All 118 elements. The ten that were already on the shelf keep their own keys; the others can be tested with water, acid and the flame.
+{const{R,DG,ALL}=CH,cap=s=>s[0].toUpperCase()+s.slice(1),gcd=(a,b)=>b?gcd(b,a%b):a;
+const D=[
+[1,"H","Hydrogen",1.008,1,1,"s",[1],0,14,20],
+[2,"He","Helium",4.003,18,1,"s",[2],0,null,4],
+[3,"Li","Lithium",6.94,1,2,"s",[2,1],0,454,1615],
+[4,"Be","Beryllium",9.012,2,2,"s",[2,2],0,1560,2741],
+[5,"B","Boron",10.81,13,2,"p",[2,3],0,2350,4273],
+[6,"C","Carbon",12.011,14,2,"p",[2,4],0,null,4098],
+[7,"N","Nitrogen",14.007,15,2,"p",[2,5],0,63,77],
+[8,"O","Oxygen",15.999,16,2,"p",[2,6],0,54,90],
+[9,"F","Fluorine",18.998,17,2,"p",[2,7],0,53,85],
+[10,"Ne","Neon",20.18,18,2,"p",[2,8],0,25,27],
+[11,"Na","Sodium",22.99,1,3,"s",[2,8,1],0,371,1156],
+[12,"Mg","Magnesium",24.305,2,3,"s",[2,8,2],0,923,1363],
+[13,"Al","Aluminum",26.982,13,3,"p",[2,8,3],0,933,2792],
+[14,"Si","Silicon",28.085,14,3,"p",[2,8,4],0,1687,3538],
+[15,"P","Phosphorus",30.974,15,3,"p",[2,8,5],0,null,null],
+[16,"S","Sulfur",32.06,16,3,"p",[2,8,6],0,null,718],
+[17,"Cl","Chlorine",35.45,17,3,"p",[2,8,7],0,172,239],
+[18,"Ar","Argon",39.948,18,3,"p",[2,8,8],0,84,87],
+[19,"K","Potassium",39.098,1,4,"s",[2,8,8,1],0,337,1032],
+[20,"Ca","Calcium",40.078,2,4,"s",[2,8,8,2],0,1115,1757],
+[21,"Sc","Scandium",44.956,3,4,"d",[2,8,9,2],0,1814,3109],
+[22,"Ti","Titanium",47.867,4,4,"d",[2,8,10,2],0,1943,3560],
+[23,"V","Vanadium",50.941,5,4,"d",[2,8,11,2],0,2183,3680],
+[24,"Cr","Chromium",51.996,6,4,"d",[2,8,13,1],0,2180,2944],
+[25,"Mn","Manganese",54.938,7,4,"d",[2,8,13,2],0,1519,2334],
+[26,"Fe","Iron",55.845,8,4,"d",[2,8,14,2],0,1811,3134],
+[27,"Co","Cobalt",58.933,9,4,"d",[2,8,15,2],0,1768,3200],
+[28,"Ni","Nickel",58.693,10,4,"d",[2,8,16,2],0,1728,3186],
+[29,"Cu","Copper",63.546,11,4,"d",[2,8,18,1],0,1358,2833],
+[30,"Zn","Zinc",65.38,12,4,"d",[2,8,18,2],0,693,1180],
+[31,"Ga","Gallium",69.723,13,4,"p",[2,8,18,3],0,303,2502],
+[32,"Ge","Germanium",72.63,14,4,"p",[2,8,18,4],0,1211,3106],
+[33,"As","Arsenic",74.922,15,4,"p",[2,8,18,5],0,1090,889],
+[34,"Se","Selenium",78.971,16,4,"p",[2,8,18,6],0,null,958],
+[35,"Br","Bromine",79.904,17,4,"p",[2,8,18,7],0,266,332],
+[36,"Kr","Krypton",83.798,18,4,"p",[2,8,18,8],0,116,120],
+[37,"Rb","Rubidium",85.468,1,5,"s",[2,8,18,8,1],0,312,961],
+[38,"Sr","Strontium",87.62,2,5,"s",[2,8,18,8,2],0,1050,1650],
+[39,"Y","Yttrium",88.906,3,5,"d",[2,8,18,9,2],0,1795,3618],
+[40,"Zr","Zirconium",91.224,4,5,"d",[2,8,18,10,2],0,2127,4679],
+[41,"Nb","Niobium",92.906,5,5,"d",[2,8,18,12,1],0,2750,5014],
+[42,"Mo","Molybdenum",95.95,6,5,"d",[2,8,18,13,1],0,2895,4912],
+[43,"Tc","Technetium",97.907,7,5,"d",[2,8,18,13,2],1,2430,4535],
+[44,"Ru","Ruthenium",101.07,8,5,"d",[2,8,18,15,1],0,2606,4420],
+[45,"Rh","Rhodium",102.906,9,5,"d",[2,8,18,16,1],0,2236,3968],
+[46,"Pd","Palladium",106.42,10,5,"d",[2,8,18,18],0,1828,3236],
+[47,"Ag","Silver",107.868,11,5,"d",[2,8,18,18,1],0,1235,2435],
+[48,"Cd","Cadmium",112.414,12,5,"d",[2,8,18,18,2],0,594,1040],
+[49,"In","Indium",114.818,13,5,"p",[2,8,18,18,3],0,430,2300],
+[50,"Sn","Tin",118.71,14,5,"p",[2,8,18,18,4],0,null,2859],
+[51,"Sb","Antimony",121.76,15,5,"p",[2,8,18,18,5],0,904,1860],
+[52,"Te","Tellurium",127.6,16,5,"p",[2,8,18,18,6],0,723,1261],
+[53,"I","Iodine",126.904,17,5,"p",[2,8,18,18,7],0,387,458],
+[54,"Xe","Xenon",131.293,18,5,"p",[2,8,18,18,8],0,161,165],
+[55,"Cs","Cesium",132.905,1,6,"s",[2,8,18,18,8,1],0,302,944],
+[56,"Ba","Barium",137.327,2,6,"s",[2,8,18,18,8,2],0,1000,2118],
+[57,"La","Lanthanum",138.905,3,6,"d",[2,8,18,18,9,2],0,1193,3737],
+[58,"Ce","Cerium",140.116,null,6,"f",[2,8,18,19,9,2],0,1072,3716],
+[59,"Pr","Praseodymium",140.908,null,6,"f",[2,8,18,21,8,2],0,1204,3793],
+[60,"Nd","Neodymium",144.242,null,6,"f",[2,8,18,22,8,2],0,1289,3347],
+[61,"Pm","Promethium",144.913,null,6,"f",[2,8,18,23,8,2],1,1315,null],
+[62,"Sm","Samarium",150.36,null,6,"f",[2,8,18,24,8,2],0,1345,2067],
+[63,"Eu","Europium",151.964,null,6,"f",[2,8,18,25,8,2],0,1095,1802],
+[64,"Gd","Gadolinium",157.25,null,6,"f",[2,8,18,25,9,2],0,1586,3546],
+[65,"Tb","Terbium",158.925,null,6,"f",[2,8,18,27,8,2],0,1632,3503],
+[66,"Dy","Dysprosium",162.5,null,6,"f",[2,8,18,28,8,2],0,1685,2840],
+[67,"Ho","Holmium",164.93,null,6,"f",[2,8,18,29,8,2],0,1745,2973],
+[68,"Er","Erbium",167.259,null,6,"f",[2,8,18,30,8,2],0,1802,3141],
+[69,"Tm","Thulium",168.934,null,6,"f",[2,8,18,31,8,2],0,1818,2223],
+[70,"Yb","Ytterbium",173.045,null,6,"f",[2,8,18,32,8,2],0,1097,1469],
+[71,"Lu","Lutetium",174.967,null,6,"f",[2,8,18,32,9,2],0,1936,3675],
+[72,"Hf","Hafnium",178.49,4,6,"d",[2,8,18,32,10,2],0,2506,4873],
+[73,"Ta","Tantalum",180.948,5,6,"d",[2,8,18,32,11,2],0,3290,5728],
+[74,"W","Tungsten",183.84,6,6,"d",[2,8,18,32,12,2],0,3687,5828],
+[75,"Re","Rhenium",186.207,7,6,"d",[2,8,18,32,13,2],0,3458,5863],
+[76,"Os","Osmium",190.23,8,6,"d",[2,8,18,32,14,2],0,3306,5281],
+[77,"Ir","Iridium",192.217,9,6,"d",[2,8,18,32,15,2],0,2719,4701],
+[78,"Pt","Platinum",195.084,10,6,"d",[2,8,18,32,17,1],0,2041,4098],
+[79,"Au","Gold",196.967,11,6,"d",[2,8,18,32,18,1],0,1337,3109],
+[80,"Hg","Mercury",200.592,12,6,"d",[2,8,18,32,18,2],0,234,630],
+[81,"Tl","Thallium",204.38,13,6,"p",[2,8,18,32,18,3],0,577,1746],
+[82,"Pb","Lead",207.2,14,6,"p",[2,8,18,32,18,4],0,601,2022],
+[83,"Bi","Bismuth",208.98,15,6,"p",[2,8,18,32,18,5],0,545,1837],
+[84,"Po","Polonium",209.0,16,6,"p",[2,8,18,32,18,6],1,527,1235],
+[85,"At","Astatine",210.0,17,6,"p",[2,8,18,32,18,7],1,575,null],
+[86,"Rn","Radon",222.0,18,6,"p",[2,8,18,32,18,8],1,202,211],
+[87,"Fr","Francium",223.0,1,7,"s",[2,8,18,32,18,8,1],1,294,null],
+[88,"Ra","Radium",226.0,2,7,"s",[2,8,18,32,18,8,2],1,969,null],
+[89,"Ac","Actinium",227.0,3,7,"d",[2,8,18,32,18,9,2],1,1323,3473],
+[90,"Th","Thorium",232.038,null,7,"f",[2,8,18,32,18,10,2],1,2023,5058],
+[91,"Pa","Protactinium",231.036,null,7,"f",[2,8,18,32,20,9,2],1,1845,null],
+[92,"U","Uranium",238.029,null,7,"f",[2,8,18,32,21,9,2],1,1408,4404],
+[93,"Np","Neptunium",237.0,null,7,"f",[2,8,18,32,22,9,2],1,917,null],
+[94,"Pu","Plutonium",244.0,null,7,"f",[2,8,18,32,24,8,2],1,913,3501],
+[95,"Am","Americium",243.0,null,7,"f",[2,8,18,32,25,8,2],1,1449,null],
+[96,"Cm","Curium",247.0,null,7,"f",[2,8,18,32,25,9,2],1,1618,null],
+[97,"Bk","Berkelium",247.0,null,7,"f",[2,8,18,32,27,8,2],1,1259,null],
+[98,"Cf","Californium",251.0,null,7,"f",[2,8,18,32,28,8,2],1,1173,null],
+[99,"Es","Einsteinium",252.0,null,7,"f",[2,8,18,32,29,8,2],1,1133,null],
+[100,"Fm","Fermium",257.0,null,7,"f",[2,8,18,32,30,8,2],1,1800,null],
+[101,"Md","Mendelevium",258.0,null,7,"f",[2,8,18,32,31,8,2],1,1100,null],
+[102,"No","Nobelium",259.0,null,7,"f",[2,8,18,32,32,8,2],1,1100,null],
+[103,"Lr","Lawrencium",262.0,null,7,"f",[2,8,18,32,32,8,3],1,1900,null],
+[104,"Rf","Rutherfordium",267.0,4,7,"d",[2,8,18,32,32,10,2],1,null,null],
+[105,"Db","Dubnium",268.0,5,7,"d",[2,8,18,32,32,11,2],1,null,null],
+[106,"Sg","Seaborgium",271.0,6,7,"d",[2,8,18,32,32,12,2],1,null,null],
+[107,"Bh","Bohrium",274.0,7,7,"d",[2,8,18,32,32,13,2],1,null,null],
+[108,"Hs","Hassium",269.0,8,7,"d",[2,8,18,32,32,14,2],1,null,null],
+[109,"Mt","Meitnerium",276.0,9,7,"d",[2,8,18,32,32,15,2],1,null,null],
+[110,"Ds","Darmstadtium",281.0,10,7,"d",[2,8,18,32,32,17,1],1,null,null],
+[111,"Rg","Roentgenium",281.0,11,7,"d",[2,8,18,32,32,18,1],1,null,null],
+[112,"Cn","Copernicium",285.0,12,7,"d",[2,8,18,32,32,18,2],1,null,null],
+[113,"Nh","Nihonium",286.0,13,7,"p",[2,8,18,32,32,18,3],1,null,null],
+[114,"Fl","Flerovium",289.0,14,7,"p",[2,8,18,32,32,18,4],1,null,null],
+[115,"Mc","Moscovium",288.0,15,7,"p",[2,8,18,32,32,18,5],1,null,null],
+[116,"Lv","Livermorium",293.0,16,7,"p",[2,8,18,32,32,18,6],1,null,null],
+[117,"Ts","Tennessine",294.0,17,7,"p",[2,8,18,32,32,18,7],1,null,null],
+[118,"Og","Oganesson",294.0,18,7,"p",[2,8,18,32,32,18,8],1,null,null]];
+const T=`H|gas||It is the fuel of the Sun, and it is in water and in all living things.|2|It burns with a pop, and a lot of it with air can explode.
+He|gas||It fills balloons, and it cools the magnets in hospital scanners.|0|It is safe in the air. Never breathe it from a tank, because it pushes the oxygen out.
+Be|metal|#9aa5a8|It makes light, strong parts for satellites and space telescopes.|3|Its dust hurts the lungs for life and can cause cancer.
+B|powder|#4a3a32|It is in the glass of ovens and in borax cleaners.|1|Too much of it is bad for you.
+C|lumps|#2a2a2e|Diamond, coal and the grey part of a pencil are all carbon. Your body is built on it.|0|It is safe. Coal dust is bad for the lungs.
+N|gas||It is 78% of the air. Factories turn it into fertiliser.|0|It is safe in the air. In a closed room, a lot of it pushes the oxygen out.
+O|gas||You breathe it. It is 21% of the air.|1|It does not burn, but it makes every fire stronger.
+F|gas|#eef0b8|A little fluoride, F⁻, in toothpaste protects your teeth.|3|The gas is the most reactive element. It attacks almost everything, even glass.
+Ne|gas||It makes the orange-red light in neon signs.|0|It does not react with anything.
+Si|lumps|#6b7480|Computer chips and solar panels are made of it. Sand is silicon with oxygen.|0|The solid is safe. Fine dust is bad for the lungs.
+P|powder|#a03328|It is in your bones and in your DNA. The red form is on the side of a matchbox.|3|The white form catches fire by itself in air and is very poisonous. The red form is much safer.
+S|powder|#f3dc3a|It is a yellow solid that you find near volcanoes. It makes rubber strong.|1|It burns to a poisonous gas.
+Cl|gas|#d7e27a|It cleans water in swimming pools. With sodium it makes table salt.|3|The gas burns the eyes and lungs, and too much can kill.
+Ar|gas||It fills light bulbs and protects hot metal when people weld.|0|It does not react. A lot of it in a closed room pushes the oxygen out.
+Sc|metal|#c9c6bd|A little of it makes aluminium much stronger, for bikes and planes.|1|Not much is known about its effect on people.
+Ti|metal|#a8adb3|It is strong, light and does not rust. Doctors use it for new hips.|1|The metal is very safe in the body. Its fine powder burns very strongly.
+V|metal|#a3aab4|It makes steel hard enough for tools.|2|Its compounds are poisonous.
+Cr|metal|#cfd6dc|It gives taps and cars their mirror shine, and it keeps steel from rusting.|2|The metal is safe, but some of its compounds cause cancer.
+Mn|metal|#9c9a98|It is in steel and in simple batteries.|2|Breathing its dust for years hurts the brain.
+Co|metal|#8f98a6|It makes blue glass, and it is in phone batteries and vitamin B12.|2|Its dust hurts the lungs.
+Ni|metal|#bfbca8|It is in coins and in stainless steel.|1|Many people get a red, itchy skin from nickel earrings.
+Ga|metal|#c5ccd6|It melts in your hand at 30 °C. It is in LED lights.|1|The metal is not very poisonous, but it destroys aluminium.
+Ge|lumps|#8b939b|It was in the first transistors. Today it is in night cameras.|1|The solid is mostly safe.
+As|lumps|#7d838a|People used it as rat poison. Today a little of it is in fast computer chips.|3|It is a famous poison and also causes cancer.
+Se|lumps|#55585f|Your body needs a very small amount. Brazil nuts have it.|2|A little is good, but a bit more is poisonous.
+Br|liquid|#7d2310|It is one of only two elements that are liquid at room temperature. It is in things that stop fire.|3|The liquid burns skin deeply, and its vapour burns the lungs.
+Kr|gas||It fills some light bulbs and camera flashes.|0|It does not react.
+Rb|drop|#d3d0cc|It keeps time in some atomic clocks.|3|It catches fire by itself in air and explodes in water.
+Sr|metal|#d6cfae|It makes the red in fireworks.|2|It reacts with water and can burn in air.
+Y|metal|#c4c8cb|It helped to make the red colour in old TV screens. Today it is in LEDs and lasers.|1|Its compounds can hurt the lungs.
+Zr|metal|#b7babd|It holds the fuel in nuclear power stations. Fake diamonds have it.|1|The metal is safe. Its fine powder burns.
+Nb|metal|#a9b0ba|It makes very strong magnets for hospital scanners.|1|The metal is safe.
+Mo|metal|#a5a9ac|It makes steel stay strong when it is very hot.|1|The metal is mostly safe.
+Tc|metal|#a0a4a8|Doctors use it to see inside the body. All of it is made by people.|3|It is radioactive.
+Ru|metal|#b2b6ba|It is in hard electrical contacts and in some hard disks.|1|The metal is safe. Its oxide with four oxygens is poisonous.
+Rh|metal|#d3d6da|It cleans the gas that comes out of cars. It is one of the most expensive metals.|1|The metal is safe.
+Pd|metal|#cfd0ce|It cleans car gas and can soak up a lot of hydrogen, like a sponge.|1|The metal is safe.
+Cd|metal|#b7c0c9|It was in rechargeable batteries and in yellow paint.|3|It is poisonous, stays in the kidneys for years and causes cancer.
+In|metal|#c9ced6|It is in the clear layer that makes your phone screen feel your finger.|1|The metal is mostly safe. Its dust hurts the lungs.
+Sn|metal|#cdd0cf|A thin skin of it keeps food cans from rusting.|0|The metal is safe.
+Sb|lumps|#a9b1ba|It is in things that stop fire and in lead batteries.|2|It is poisonous, a little like arsenic.
+Te|lumps|#b3b8bb|It is in some solar panels.|2|It is poisonous. A tiny amount makes your breath smell of garlic for weeks.
+I|lumps|#3a2b50|Your body needs it for the thyroid. It also kills germs on a cut.|2|The solid stains and burns skin, and its vapour hurts the eyes.
+Xe|gas||It is in bright car lights and in the engines of some satellites.|0|It is safe in the air. A lot of it makes you fall asleep.
+Cs|drop|#d9c46c|One second is defined with caesium in atomic clocks.|3|It explodes in water and burns by itself in air.
+Ba|metal|#c9c8b8|Barium sulfate lets doctors see the stomach on an X-ray.|3|Barium compounds that dissolve are very poisonous.
+La|metal|#c9c9c4|It is in camera lenses and in hybrid car batteries.|1|It is mildly poisonous.
+Ce|metal|#c4c3be|It makes the sparks in a lighter.|2|Scratch it and it can catch fire.
+Pr|metal|#c8c6ac|It makes yellow glass that protects the eyes of people who weld.|1|It is mildly poisonous.
+Nd|metal|#c5c3b4|It is in the strongest magnets, in headphones and in electric cars.|1|The magnets are the danger: never swallow them.
+Pm|metal|#bdbdb8|A very small amount was used in batteries for space. There is almost none on Earth.|3|It is radioactive.
+Sm|metal|#c6c4b2|It makes magnets that still work when they are hot.|1|It is mildly poisonous.
+Eu|metal|#d0cba6|It makes euro banknotes glow red under UV light.|1|It burns easily in air.
+Gd|metal|#c3c5c6|Doctors inject a compound of it to see more in a scan.|1|Its free ions are poisonous.
+Tb|metal|#c1c4c6|It makes the green colour in some screens and lamps.|1|It is mildly poisonous.
+Dy|metal|#c2c5c7|It helps the magnets in wind turbines to work when they are hot.|1|It is mildly poisonous.
+Ho|metal|#c3c4c0|It is in lasers that doctors use.|1|It is mildly poisonous.
+Er|metal|#c4c4c2|It makes the light in internet cables strong again. It also makes pink glass.|1|It is mildly poisonous.
+Tm|metal|#c3c5c5|It is in small X-ray machines that you can carry.|1|It is mildly poisonous.
+Yb|metal|#cdcaba|It is in some of the most exact clocks in the world.|1|It hurts eyes and skin.
+Lu|metal|#c6c8c9|It is in the detectors of cancer scanners.|1|It is mildly poisonous.
+Hf|metal|#b3b7ba|It is in computer chips, and it controls nuclear reactors.|1|The metal is safe. Its fine powder burns.
+Ta|metal|#8e98a6|Tiny parts in every phone have it. The body accepts it, so doctors use it too.|0|The metal is safe.
+W|metal|#8f9296|It melts at 3414 °C, higher than every other metal. Old light bulbs glow with it.|1|The metal is mostly safe.
+Re|metal|#a4a7a9|It keeps jet engines strong when they are very hot.|1|Not much is known about its effect on people.
+Os|metal|#8497ac|It is the densest element. One litre of it weighs more than 22 kg.|3|With air it slowly makes a very poisonous oxide that can blind you.
+Ir|metal|#cdcfd2|It is in spark plugs. A thin layer of it in rocks tells us about the asteroid that ended the dinosaurs.|0|The metal is safe.
+Pt|metal|#d0d1cf|It is in jewellery, in cars and in some cancer medicines.|0|The metal is safe.
+Au|metal|#e3b02f|It never loses its shine. It is in jewellery and in the contacts of phones.|0|The metal is safe.
+Hg|drop|#cfd5da|It is the only metal that is liquid at room temperature. It was in old thermometers.|3|You cannot smell its vapour, but it hurts the brain and the nerves.
+Tl|metal|#9fa7ad|It is in some special glass and sensors.|3|It is very poisonous and makes the hair fall out. Killers used it in old stories and in real life.
+Pb|metal|#7b838c|It is in car batteries, and it stops X-rays.|3|It is a poison that stays in the body. It hurts the brain, most of all in children.
+Bi|lumps|#c3a9b8|It makes beautiful rainbow crystals. It is in some stomach medicines.|0|It is the least poisonous of the heavy metals.
+Po|metal|#a8a8a4|Marie Curie found it and named it after Poland.|3|It is very radioactive. An amount too small to see can kill.
+At|lumps|#4b4653|It is the rarest natural element on Earth.|3|It is radioactive.
+Rn|gas||It comes out of some rocks and can collect in the cellars of houses.|3|It is radioactive. After smoking, it is a main cause of lung cancer.
+Fr|metal|#c9c4b6|It is so rare that nobody has ever seen a piece of it.|3|It is radioactive.
+Ra|metal|#d2d2c8|People painted it on watches so they could glow at night.|3|It is radioactive. Many workers who painted those watches got very ill.
+Ac|metal|#c5c8cc|Doctors test it against cancer.|3|It is radioactive and glows pale blue in the dark.
+Th|metal|#a9acab|Some countries want to use it as nuclear fuel.|3|It is radioactive.
+Pa|metal|#b4b6b3|It is one of the rarest natural elements. Scientists use it to find the age of the ocean floor.|3|It is radioactive and very poisonous.
+U|metal|#8d9089|It is the fuel of nuclear power stations.|3|It is radioactive and poisonous for the kidneys.
+Np|metal|#a3a5a3|People make it inside nuclear reactors.|3|It is radioactive.
+Pu|metal|#a7a8a2|It gives power to space probes that fly far from the Sun.|3|It is radioactive. Breathing in its dust is very dangerous.
+Am|metal|#b5b6b2|Many smoke alarms have a very tiny amount of it.|3|It is radioactive. Never open a smoke alarm.
+Cm|metal|#b5b7b4|It helps robots on Mars to find out what rocks are made of. It is named after Marie and Pierre Curie.|3|It is radioactive.
+Bk|metal|#b3b4b1|Scientists used it to make element 117. It is named after Berkeley.|3|It is radioactive.
+Cf|metal|#b3b4b1|It helps to find gold and oil under the ground. It is named after California.|3|It is radioactive.
+Es|metal|#b3b4b1|Scientists found it in the dust of the first hydrogen bomb test. It is named after Einstein.|3|It is radioactive.
+Fm|metal|#b3b4b1|It is only for research. It is named after Enrico Fermi.|3|It is radioactive.
+Md|metal|#b3b4b1|It is only for research. It is named after Mendeleev, who made the periodic table.|3|It is radioactive.
+No|metal|#b3b4b1|It is only for research. It is named after Alfred Nobel.|3|It is radioactive.
+Lr|metal|#b3b4b1|It is only for research. It is named after Ernest Lawrence.|3|It is radioactive.
+Rf|metal|#a9abad|It is only for research. It is named after Ernest Rutherford, who found the nucleus.|3|It is radioactive.
+Db|metal|#a9abad|It is only for research. It is named after the city Dubna.|3|It is radioactive.
+Sg|metal|#a9abad|It is only for research. It is named after Glenn Seaborg.|3|It is radioactive.
+Bh|metal|#a9abad|It is only for research. It is named after Niels Bohr.|3|It is radioactive.
+Hs|metal|#a9abad|It is only for research. It is named after Hesse, a part of Germany.|3|It is radioactive.
+Mt|metal|#a9abad|It is only for research. It is named after Lise Meitner.|3|It is radioactive.
+Ds|metal|#a9abad|It is only for research. It is named after the city Darmstadt.|3|It is radioactive.
+Rg|metal|#a9abad|It is only for research. It is named after Wilhelm Röntgen, who found X-rays.|3|It is radioactive.
+Cn|metal|#a9abad|It is only for research. It is named after Nicolaus Copernicus.|3|It is radioactive.
+Nh|metal|#a9abad|It is only for research. It is named after Japan.|3|It is radioactive.
+Fl|metal|#a9abad|It is only for research. It is named after the Flerov laboratory in Russia.|3|It is radioactive.
+Mc|metal|#a9abad|It is only for research. It is named after Moscow.|3|It is radioactive.
+Lv|metal|#a9abad|It is only for research. It is named after the Livermore laboratory in the USA.|3|It is radioactive.
+Ts|metal|#a9abad|It is only for research. It is named after Tennessee.|3|It is radioactive.
+Og|metal|#a9abad|It is only for research. It is the last element so far. It is named after Yuri Oganessian.|3|It is radioactive.`.trim().split('\n').map(l=>l.split('|'));
+const HAVE={Li:'li',Na:'na',K:'k',Mg:'mg',Ca:'ca',Al:'al',Fe:'fe',Cu:'cu',Zn:'zn',Ag:'ag'};
+const USE={Li:'It is in phone and car batteries.',Na:'It is in table salt, and it makes old street lamps yellow.',K:'Bananas have it. Your nerves need it.',Mg:'It is in every green leaf, inside chlorophyll. It makes light car parts.',Ca:'It is in your bones and teeth, and in milk.',Al:'It is in foil, cans and planes.',Fe:'It is in steel, and it carries oxygen in your blood.',Cu:'It is in wires and water pipes.',Zn:'It protects steel from rust, and your body needs a little.',Ag:'It is in jewellery, mirrors and solar panels.'};
+const NM={Aluminum:'Aluminium',Cesium:'Caesium'};
+const sup=Object.fromEntries(T.map(t=>[t[0],t]));
+const kind=(z,s,g,b)=>['H','C','N','O','P','S','Se'].includes(s)?'nonmetal':g===17?'halogen':g===18?'noble gas':g===1?'alkali metal':g===2?'alkaline earth metal':['B','Si','Ge','As','Sb','Te'].includes(s)?'metalloid':z>=57&&z<=71?'lanthanide':z>=89&&z<=103?'actinide':b==='d'?'transition metal':'other metal';
+const E=D.map(([z,s,n,m,g,p,b,sh,ra,mp,bp])=>{const t=sup[s];return{z,s,n:NM[n]||n,m,g,p,b,sh,ra:!!ra||z>83,st:z>=104?'?':bp&&bp<298?'gas':mp&&mp<298?'liquid':'solid',kind:kind(z,s,g,b),use:t?t[3]:USE[s],k:HAVE[s]||'e'+s}});
+E.find(e=>e.s==='C').st=E.find(e=>e.s==='P').st=E.find(e=>e.s==='S').st='solid';E.find(e=>e.s==='He').st='gas';E.find(e=>e.s==='Fr').st=E.find(e=>e.s==='At').st='?';
+E.forEach(e=>{if(HAVE[e.s])return;const t=sup[e.s];R[e.k]={n:e.n.toLowerCase(),f:e.s,g:'elem',col:t[2]||'#ffffff',s:t[1]==='liquid'?'l':t[1]==='gas'?'g':'s',look:{metal:'strip',powder:'powder',lumps:'lumps',drop:'ball',gas:'gas'}[t[1]],i:t[3],ph:null,e};DG[e.k]=[+t[4],t[5],'']});
+
+const W=n=>[n,'H2O','l','water'],H2=n=>[n,'H2','g','hydrogen'];
+const none=(t,why,o={})=>({k:'none',t,see:'No bubbles, no solid, no new colour.',why,liq:'#e3f2f8',...o});
+const RAD={k:'stop',id:'radio',t:'Radioactive: nobody tests this in a glass',see:'The book stops here. This one is only for reading.',why:'The nucleus of this atom is not stable. It breaks by itself and sends out radiation. This happens in the nucleus, not in the electrons, so no chemical reaction can stop it.',body:'Radiation breaks molecules in your cells, also the DNA. A lot of it makes you ill quickly. A little over a long time can cause cancer.',real:'Hospitals and power stations use radioactive elements behind thick walls of lead or concrete. The sign is a black three-part symbol on yellow.',help:'Do not touch it. Move far away and call 112. Distance, time and thick walls protect you.'};
+const FUM=(x,ox)=>({k:'stop',id:'tox_'+x.f,cloud:'#dfe3e6',t:`Poisonous smoke from ${x.n}`,see:'The book stops here. This one is only for reading.',why:ox,body:DG['e'+x.f][1],real:'Factories do this only in closed machines that clean the air.',help:'Move away and get fresh air. Tell an adult at once. If somebody cannot breathe well, call 112.'});
+// oxide made in air: formula, name, colour of the flame, colour of the powder, what you see
+const OX={Be:0,B:['B2O3','boron oxide','#58c95a','#f7f7f5','A green flame.'],C:['CO2','carbon dioxide','#ff8a3a',null,'It glows orange and slowly disappears.'],P:['P4O10','phosphorus(V) oxide','#fff0b0','#fbfbfb','A bright flame and thick white smoke.'],S:['SO2','sulfur dioxide','#4a62ff',null,'It melts and burns with a quiet blue flame.'],Sc:['Sc2O3','scandium oxide','#fff3cf','#fbfbfb'],Ti:['TiO2','titanium dioxide','#ffffff','#fbfbfb','The powder burns with a very bright white light.'],V:['V2O5','vanadium(V) oxide','#ffd089','#c9791e'],Cr:['Cr2O3','chromium(III) oxide','#ffc27a','#3d8a4a','The powder glows and turns green.'],Mn:['Mn3O4','manganese(II,III) oxide','#ffd089','#5a3a2c'],Co:['Co3O4','cobalt(II,III) oxide','#ffb35c','#23232a'],Ni:['NiO','nickel(II) oxide','#ffb35c','#5d7a55'],Ga:['Ga2O3','gallium oxide','#5aa7ff','#f1f1ee','It melts at once. A thin white skin forms.'],Ge:['GeO2','germanium dioxide','#5aa7ff','#f7f7f5'],Rb:['RbO2','rubidium superoxide','#c9466f','#e8c14a','It catches fire by itself, with a red-violet flame.'],Sr:['SrO','strontium oxide','#e6163f','#f7f7f5','A deep red flame.'],Y:['Y2O3','yttrium oxide','#fff3cf','#fbfbfb'],Zr:['ZrO2','zirconium dioxide','#ffffff','#fbfbfb','The powder burns with a very bright light.'],Nb:['Nb2O5','niobium(V) oxide','#ffd089','#fbfbfb'],Mo:['MoO3','molybdenum(VI) oxide','#ffd089','#f0f0e2'],In:['In2O3','indium oxide','#5b6cff','#efe7a5','It melts and gives the flame an indigo colour.'],Sn:['SnO2','tin(IV) oxide','#ffffff','#fbfbfb','It melts first. With strong heat a white powder forms.'],Sb:['Sb2O3','antimony(III) oxide','#bfe3ff','#fbfbfb','It burns with white smoke.'],Te:['TeO2','tellurium dioxide','#6fd1a0','#f7f7f5','A blue-green flame.'],Cs:['CsO2','caesium superoxide','#6d7bff','#e8b64a','It catches fire by itself, with a blue-violet flame.'],Ba:['BaO','barium oxide','#9be870','#f7f7f5','A pale green flame.'],Hf:['HfO2','hafnium dioxide','#ffffff','#fbfbfb'],Ta:['Ta2O5','tantalum(V) oxide','#ffd089','#fbfbfb'],W:['WO3','tungsten(VI) oxide','#ffd089','#e6d23a','The powder glows and turns yellow.'],Re:['Re2O7','rhenium(VII) oxide','#cfe07a','#f0e05a'],Bi:['Bi2O3','bismuth(III) oxide','#6d8bff','#f0dc6a','It melts and a yellow powder forms.'],Ce:['CeO2','cerium(IV) oxide','#ffffff','#f3efcf','It catches fire easily and burns very bright.'],Pr:['Pr6O11','praseodymium oxide','#fff3cf','#3a2f2a'],Tb:['Tb4O7','terbium oxide','#fff3cf','#5b3d2a']};
+['La:lanthanum','Nd:neodymium','Sm:samarium','Eu:europium','Gd:gadolinium','Dy:dysprosium','Ho:holmium','Er:erbium','Tm:thulium','Yb:ytterbium','Lu:lutetium'].forEach(x=>{const[s,n]=x.split(':');OX[s]=[s+'2O3',n+' oxide',s==='Eu'?'#ff6a5a':'#fff3cf',{Nd:'#c9cdea',Er:'#f0c3d2',Ho:'#efe6a0'}[s]||'#fbfbfb']});
+const NOBURN={Ru:1,Rh:1,Pd:1,Ir:1,Pt:1,Au:1};
+// metals that make hydrogen with hydrochloric acid: charge, speed, colour of the liquid
+const AC={Be:[2,2],Sc:[3,2],Cr:[2,.8,'#7fa6e0'],Mn:[2,2.4,'#fbe9ea'],Co:[2,.6,'#eba0b4'],Ni:[2,.4,'#a5d9a8'],Ga:[3,.5],Y:[3,2.2],Cd:[2,.7],In:[3,.5],Sn:[2,.5],Sr:[2,3.4],Ba:[2,3.4]};
+['La','Ce','Pr','Nd','Sm','Eu','Gd','Tb','Dy','Ho','Er','Tm','Yb','Lu'].forEach(s=>AC[s]=[3,2.4,{Pr:'#cdeaa8',Nd:'#dcc6ee',Sm:'#f4efb8',Ho:'#f4eeb0',Er:'#f7cfe0'}[s]]);
+const WA={Rb:[1],Cs:[1],Sr:[2,2.6],Ba:[2,3],La:[3,.6],Ce:[3,.6],Pr:[3,.5],Nd:[3,.5],Eu:[3,1.8]};
+const red=(L,P)=>{const g=[...L,...P].reduce((x,t)=>gcd(x,t[0]),0);return{L:L.map(t=>[t[0]/g,...t.slice(1)]),P:P.map(t=>[t[0]/g,...t.slice(1)])}};
+const atoms=(f,s)=>{const m=f.match(new RegExp(s+'(\\d*)(?![a-z])'));return m?+m[1]||1:0};
+const ROM=['','','(II)','(III)'],salt=(s,n)=>{const e=E.find(e=>e.s===s).n.toLowerCase();return['Cr','Mn','Co','Ni','Sn','Ce','Eu'].includes(s)?e+ROM[n]:e};
+function test(X,Y){const x=R[X],e=x.e,s=e.s,ch=e.kind,Nm=cap(x.n);
+  if(e.ra)return{...RAD,...(e.z>=104?{why:RAD.why+' People have made only a few atoms of this element, and they break in a very short time.'}:{})};
+  if(Y==='fire'){
+    if(s==='F')return{...FUM(x,'Fluorine does not burn, but it makes other things burn, even water and glass wool.'),cloud:'#eef0b8'};
+    if(['Be','As','Se','Cd','Tl','Os','Hg','Pb'].includes(s))return FUM(x,s==='Hg'?'Mercury boils easily. Its vapour has no colour and no smell, so nobody notices it.':`Hot ${x.n} joins with oxygen or turns into vapour, and the smoke goes into the air.`);
+    if(s==='H')return{k:'fire',sub:'burn',t:'Pop! Hydrogen makes water',see:'A small pop and a pale flame. Tiny drops of water form on cold glass.',flame:'#cfe4ff',heat:2,L:[[2,'H2','g','hydrogen'],[1,'O2','g','oxygen']],P:[[2,'H2O','l','water']],why:'Hydrogen and oxygen share electrons and make water. This gives out a lot of energy, so hydrogen can be a clean fuel. Its only product is water.',word:['combustion','a fast reaction with oxygen that gives out heat and light'],life:'This pop is the school test for hydrogen.',dg:'With a lot of gas, the pop becomes an explosion.'};
+    if(s==='O')return none('The flame gets bigger','Oxygen does not burn by itself. It helps other things to burn. With more oxygen, the flame gets bigger and brighter.',{fs:1.3,see:'The flame grows and gets very bright.',word:['glowing splint test','a wooden stick that glows starts to burn again in oxygen']});
+    if(x.s==='g')return none(s==='Cl'?'It does not burn':'The flame goes out',s==='Cl'?'Chlorine does not join with oxygen from the air in a flame. But it is still a poisonous gas.':`${Nm} does not burn and pushes the oxygen away. ${ch==='noble gas'?'Its outer shell is full, so it does not need electrons from anybody.':'The two atoms in N₂ hold each other with a strong triple bond.'}`,{fs:s==='Cl'?1:.12,see:s==='Cl'?'Nothing burns.':'The flame gets smaller and goes out.'});
+    if(s==='Br')return none('It turns into brown vapour','Bromine boils at 59 °C, so it turns into gas. The molecules are still Br₂, so this is a physical change. The vapour burns your lungs.',{see:'Brown vapour rises. Nothing burns.'});
+    if(s==='I')return{k:'fire',sub:'heat',t:'Purple vapour',see:'The dark crystals turn into a beautiful purple gas.',flame:'#5aa7ff',left:'#b678d8',L:[[1,'I2','s','iodine']],P:[[1,'I2','g','iodine vapour']],why:'The forces between the I₂ molecules are weak, so heat separates them easily. The molecules do not change, so this is a physical change.',word:['sublimation','a solid turns into a gas'],dg:'The vapour hurts your eyes and lungs.'};
+    if(s==='Si')return none('It does not burn as a piece','A thin skin of silicon dioxide, the same substance as sand, covers it. Oxygen cannot reach the silicon below.');
+    if(NOBURN[s])return none('It does not burn',`${Nm} is a noble metal. It holds its electrons strongly and does not give them to oxygen${s==='Ru'||s==='Rh'||s==='Pd'||s==='Ir'?' easily. With long, strong heat only the surface changes.':'.'}`,{word:['noble metal','a metal that does not react easily']});
+    const o=OX[s],m=atoms(o[0],s),n=atoms(o[0],'O'),q=red([[2*m,s,'s',x.n],[n,'O2','g','oxygen']],[[2,o[0],['CO2','SO2'].includes(o[0])?'g':'s',o[1]]]);
+    if(s==='P'||s==='S')q.dg=s==='S'?'Sulfur dioxide is a poisonous gas. It makes acid rain.':'The white smoke makes a strong acid with the water in your lungs.';
+    return{k:'fire',sub:'burn',t:s==='C'?'Carbon becomes carbon dioxide':`${Nm} joins with oxygen`,see:o[4]||`With strong heat, ${s==='Sm'||ch!=='lanthanide'?'the fine powder':'it'} burns or glows, and a new powder is left.`,flame:o[2],left:o[3]||x.col,heat:2,...q,why:ch==='nonmetal'||ch==='metalloid'?`${Nm} and oxygen share electrons and make an oxide.${s==='S'||s==='P'||s==='C'?' Oxides of nonmetals are acidic when they dissolve in water.':''}`:`${Nm} gives electrons to oxygen. Losing electrons is oxidation. The new substance is an oxide.${['Rb','Cs'].includes(s)?' Its outer electron is so far from the nucleus that no match is needed.':''}`,word:['oxidation','losing electrons, or joining with oxygen']}}
+  if(Y==='water'){
+    if(s==='F')return{...FUM(x,'Fluorine is so hungry for electrons that it even takes them from the oxygen in water. It makes hydrogen fluoride and oxygen, and it is very violent.'),id:'f_water',t:'Fluorine attacks water',cloud:'#eef0b8',flash:1,body:'Hydrogen fluoride goes through the skin and attacks the bones.'};
+    if(s==='Cl')return{k:'redox',t:'Chlorine water: a weak bleach',see:'The gas dissolves a little. The water turns very pale green.',liq:'#e9f2c0',ph:2,L:[[1,'Cl2','g','chlorine'],W(1)],P:[[1,'HCl','aq','hydrochloric acid'],[1,'HClO','aq','hypochlorous acid']],why:'One chlorine atom gains an electron and the other one loses electrons. So chlorine is reduced and oxidised at the same time.',word:['disproportionation','the same element is oxidised and reduced in one reaction'],life:'HClO is what kills germs in a swimming pool.',dg:'Chlorine gas is poisonous.'};
+    if(s==='Br')return none('It only dissolves','Bromine molecules, Br₂, mix with the water and make it orange. Almost all of them stay as they are.',{see:'The water turns orange. A dark red-brown layer stays at the bottom.',liq:'#d9792b',word:['soluble','can dissolve']});
+    if(s==='I')return none('It almost does not dissolve','Iodine molecules have no charge and no positive or negative side, so water does not pull on them much.',{see:'The crystals sink. The water turns very pale yellow-brown.',liq:'#f0e2bd'});
+    if(x.s==='g')return none('The bubbles go up and leave',`${s==='O'?'A little oxygen dissolves. That is what fish breathe.':ch==='noble gas'?'Its outer shell is full, so it does not react with water.':Nm+' does not react with water, and only very little of it dissolves.'}`,{see:'Bubbles rise and leave the water.',gas:0});
+    const w=WA[s];if(w){const n=w[0],f=s+(n>1?`(OH)${n}`:'OH'),q=red([[2,s,'s',x.n],W(2*n)],[[2,f,n===3?'s':'aq',salt(s,n)+' hydroxide'],H2(n)]);
+      if(n===1)return{k:'redox',id:X+'_water',t:`${Nm} explodes on water`,see:'It bursts into flames the moment it touches the water. The glass would break.',gas:3,ball:1,flash:1,heat:2,ph:14,liq:'#e3f2f8',...q,why:`${Nm} is in group 1, far below sodium. Its one outer electron is very far from the nucleus, so it leaves at once. All the energy comes out in a moment.`,word:['reactivity in group 1','it goes up as you go down the group'],dg:'This explodes. Teachers only show it in a video.'};
+      return{k:'redox',id:X+'_water',t:n===2?`${Nm} fizzes strongly in water`:`${Nm} makes slow bubbles`,see:n===2?'Many bubbles, faster than calcium. The water becomes basic.':'Small bubbles appear slowly, faster in warm water. A pale solid forms.',gas:w[1],eat:n===2,heat:n===2?1:0,ph:n===2?13:9,liq:'#e3f2f8',ppt:n===3?'#f2f2ee':null,...q,why:`${Nm} gives ${n} electrons away. Water takes them, and hydrogen gas forms.${n===2?' In group 2, reactivity goes up as you go down: Mg, Ca, Sr, Ba.':''}`,word:['exothermic','a reaction that gives out heat'],dg:s==='Ba'?'The solution that is left is very poisonous.':''}}
+    if(s==='Hg')return none('It sinks like a stone','Mercury is below hydrogen in the reactivity series, so it does not react with water. It is 13.5 times heavier than the same amount of water.',{see:'A shiny ball lies at the bottom.'});
+    return none('Nothing happens',ch==='nonmetal'||ch==='metalloid'?`${Nm} does not dissolve in cold water and does not react with it.`:AC[s]?`${Nm} reacts with cold water so slowly that you see nothing. A thin skin of oxide often protects it.`:`${Nm} does not give its electrons to water.`)}
+  if(Y==='hcl'){
+    if(s==='F')return{...FUM(x,'Fluorine takes electrons from the chloride ions, and chlorine gas comes out. It also attacks the water.'),id:'f_hcl',t:'Two poisonous gases',cloud:'#c9d64a',flash:1};
+    if(s==='Rb'||s==='Cs')return{...CH.react('na','hcl')};
+    const a=AC[s];if(a){const[n,sp,col]=a,f=s+'Cl'+n,q=red([[2,s,'s',x.n],[2*n,'HCl','aq','hydrochloric acid']],[[2,f,'aq',salt(s,n)+' chloride'],H2(n)]);
+      return{k:'h2',t:`${Nm} makes hydrogen`,see:`${sp>3?'Violent bubbles. The metal disappears in seconds and it gets hot.':sp>=2?'A fast stream of bubbles. The metal gets smaller.':'Small, slow bubbles. It is faster when the acid is warm.'}${col?` The liquid slowly gets a colour: ${{Cr:'blue',Mn:'very pale pink',Co:'pink',Ni:'green',Pr:'pale green',Nd:'lilac',Sm:'pale yellow',Ho:'pale yellow',Er:'pink'}[s]}.`:''}`,gas:sp,eat:1,heat:sp>2?1:0,liq:col||'#e3f2f8',ph:6,...q,ionic:Object.values((r=>[r.L,r.P])(red([[2,s,'s'],[2*n,'H^+','aq']],[[2,`${s}^${n}+`,'aq'],[n,'H2','g']]))),why:`${Nm} is above hydrogen in the reactivity series. Each atom gives ${n} electrons to H⁺ ions, and hydrogen gas forms.`,word:['reactivity series','a list of metals from most reactive to least reactive'],life:s==='Cr'?'In air, the blue Cr²⁺ quickly changes to green Cr³⁺.':'',dg:s==='Be'||s==='Cd'||s==='Ba'?`${Nm} compounds in this liquid are very poisonous.`:''}}
+    if(s==='Pb'||s==='Tl')return none('It starts, then stops',`A white skin of ${x.n} chloride covers the metal. It does not dissolve in cold acid, so the acid cannot reach the metal any more.`,{see:'A few bubbles at first. Then a white skin forms and it stops.'});
+    if(ch==='nonmetal'||ch==='halogen'||ch==='noble gas'||ch==='metalloid')return none('Nothing happens',`${Nm} is not a metal here. It has no electrons that it gives to H⁺ ions, so no hydrogen forms.${s==='Br'?' It only mixes with the liquid.':''}`,s==='Br'?{liq:'#d9792b'}:{});
+    if(['Ti','V','Zr','Nb','Mo','Hf','Ta','W','Re'].includes(s))return none('Nothing happens',`A thin, strong skin of oxide covers ${x.n}. Cold dilute acid cannot get through it.`,{word:['oxide layer','a thin skin of metal oxide that protects the metal']});
+    return none('Nothing happens',`${Nm} is below hydrogen in the reactivity series. It keeps its electrons, so hydrochloric acid cannot touch it.`,{word:['noble metal','a metal that does not react easily']})}
+  return null}
+const old=CH.react;
+CH.react=(a,b)=>{const p=R[a].g==='elem',q=R[b].g==='elem';if(!p&&!q)return old(a,b);if(p&&q)return none('Not in this book yet','This book tests a new element with only one thing at a time: water, hydrochloric acid or the flame.',{liq:undefined});const r=p?test(a,b):test(b,a);
+  if(r)return r;const o=R[p?b:a];if(R[p?a:b].e.ra)return RAD;return none('Not in this book yet',`The book does not test ${R[p?a:b].n} with ${o.n}. Try it with water, hydrochloric acid or the flame.`,{liq:o.s==='aq'?o.col:undefined,ph:o.ph})};
+CH.key=(a,b)=>CH.react(a,b).id||[a,b].sort().join('_');
+CH.CHAP.push(['elem','Testing the elements','go to Elements, choose one, and test it with water, acid or the flame']);
+E.forEach(e=>{if(!HAVE[e.s])['water','hcl','fire'].forEach(y=>{const r=CH.react(e.k,y);if(r.k!=='none')ALL[CH.key(e.k,y)]??=[e.k,y,r.k==='stop'?'stop':'elem']})});
+CH.E=E}
+
+</script>
+<script>
+{const {DG,LV,R:S,react,key,CHAP,ALL,uni,CLEAR}=CH,$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const SUB='₀₁₂₃₄₅₆₇₈₉',SUP={'⁺':'+','⁻':'−','²':'2','³':'3'};
+const f2=f=>esc(f).replace(/\^(\d*)([+-])/,(m,n,s)=>`<sup>${n}${s==='-'?'−':'+'}</sup>`).replace(/([A-Za-z)])(\d+)(?![^<]*<\/sup>)/g,'$1<sub>$2</sub>');
+const rich=s=>esc(s).replace(/[₀-₉]+/g,m=>'<sub>'+[...m].map(c=>SUB.indexOf(c)).join('')+'</sub>').replace(/[⁺⁻²³]+/g,m=>'<sup>'+[...m].map(c=>SUP[c]).join('')+'</sup>').replace(/([A-Za-z]+)(\d*)\^(\d*)([+-])/g,(m,a,n,q,s)=>a+(n?`<sub>${n}</sub>`:'')+`<sup>${q}${s==='-'?'−':'+'}</sup>`);
+const side=(a,st=1)=>a.map(t=>`<span>${t[0]>1?`<i>${t[0]}</i>`:''}${f2(t[1])}${st?`<small>(${t[2]})</small>`:''}</span>`).join(' + ');
+const cap=s=>s[0].toUpperCase()+s.slice(1),name=k=>S[k].also||S[k].n;
+
+// ---- the book remembers which reactions were found: {key: time}
+let F={};try{F=JSON.parse(localStorage.getItem('mixbook')||'{}')||{}}catch{}
+let doc=null,busy=false,again=false;
+const good=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>ALL[k]&&typeof v==='number'));F=good(F);
+const local=()=>{try{localStorage.setItem('mixbook',JSON.stringify(F))}catch{}};
+async function push(){if(!doc)return;if(busy){again=true;return}busy=true;try{await doc.set({f:{...F}})}catch{}busy=false;if(again){again=false;push()}}
+async function link(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/lab');const s=await d.get();if(s.metadata?.fromCache)return;
+  const far=good(s.exists?s.data().f:{}),n=Object.keys(far).length;F={...F,...far};doc=d;local();if(Object.keys(F).length>n)push();if(V!=='mix')view()}catch{}}
+
+// ---- what is in the glass
+let V='mix',cup={a:'cuso4',b:null,d:null},cat='base',open=null,sel=null,fresh=false,hints={};
+const inside=()=>[cup.a,cup.b,cup.d].filter(Boolean);
+const res=()=>cup.a&&cup.b?react(cup.a,cup.b):null;
+const phNow=()=>{const r=res();return r?r.ph:cup.a?S[cup.a].ph:7};
+function dye(col){if(!cup.d||inside().includes('kmno4'))return col;if(inside().includes('bleach'))return'#f3f7e6';const x=S[cup.a||'water'],p=phNow();if(p==null||(!cup.b&&x.s==='s'))return col;return cup.d==='uni'?uni(p):p>=9?'#ec2f8c':col}
+function found(k){if(!ALL[k])return false;const n=!F[k];if(n){F[k]=Date.now();local();push()}return n}
+function add(k){const g=S[k].g;fresh=false;
+  if(g==='drop'){if(cup.b==='fire')cup={a:null,b:null,d:null};cup.d=k;if(cup.a&&!cup.b)fresh=found(key(cup.a,k))}
+  else if(cup.a===k&&!cup.b)return say(`${cap(name(k))} is already in the glass. Choose something else.`);
+  else if(!cup.a||cup.b){if(k==='fire')return say('Put something new in the glass first, then use the flame.');const d=cup.b?null:cup.d;cup={a:k,b:null,d};if(d)fresh=found(key(k,d))}
+  else{if(k==='fire')cup.d=null;cup.b=k;fresh=found(key(cup.a,k))}
+  pour(k);mix();}
+const say=t=>{$('say').textContent=t};
+
+// ---- pages
+const lv=n=>`<span class="lv l${n}">${LV[n]}</span>`;
+const eqHTML=r=>r.L?`<h3>Equation</h3><p class="eq">${side(r.L)} → ${side(r.P)}</p><p class="words">${r.L.map(t=>esc(t[3])).join(' + ')} → ${r.P.map(t=>esc(t[3])).join(' + ')}</p>`:'';
+const part=(t,s)=>s?`<h3>${t}</h3><p>${rich(s)}</p>`:'';
+function noteHTML(a,b,r,o={}){const w=r.word,bad=r.k==='stop',two=[...new Set([a,b])].filter(k=>DG[k]).sort((p,q)=>DG[q][0]-DG[p][0]);return`<article class="note ${bad?'stop':''} ${o.n?'new':''}">
+<p class="mixd">${bad?lv(3):''}${b==='fire'?`${cap(name(a))} in the flame`:`${cap(name(a))} + ${name(b)}`}</p><h2>${rich(r.t)}</h2>
+${bad?part('Why it happens',r.why)+part('What it does to you',r.body)+part('In real life',r.real)+part('What to do if it happens',r.help)
+:part('You see',r.see)+eqHTML(r)+part('Why',r.why)+(r.ionic?`<h3>What the ions do</h3><p class="eq">${side(r.ionic[0])} → ${side(r.ionic[1])}</p>`:'')+(w?`<h3>Exam word</h3><p><b>${cap(w[0])}</b>: ${rich(w[1])}.</p>`:'')+part('Good to know',r.life)}
+<h3>${bad?'The two substances':'Is it dangerous?'}</h3><div class="dg">${r.dg?`<p>${lv(2)}${rich(r.dg)}</p>`:''}${two.map(k=>`<p>${lv(DG[k][0])}<b>${cap(name(k))}</b>: ${rich(DG[k][1])}</p>`).join('')}</div></article>`}
+const tests=(k='')=>`<div class="row" style="margin-top:6px">${[['water','+ Water'],['hcl','+ Acid'],['fire','+ Flame']].map(([y,t])=>`<button data-t="${y}" data-k="${k}">${t}</button>`).join('')}</div>`;
+function startHTML(){const n=Object.keys(F).length,t=TASKS.find(t=>!t[2](F))||TASKS[0],a=cup.a||cup.d;
+  return`<article class="note">${a?`<p class="mixd">In the glass</p><h2>${cap(S[a].n)}${S[a].f&&S[a].g!=='drop'?` <span style="color:var(--ink)">${f2(S[a].f)}</span>`:''}</h2><p>${rich(S[a].i)}</p><h3>Is it dangerous?</h3><div class="dg"><p>${lv(DG[a][0])}${rich(DG[a][1])} ${rich(DG[a][2])}</p></div>${S[a].g==='elem'?`<h3>Test it</h3>${tests()}`:`<h3>Now add one more</h3><p>Tap another bottle and watch the glass. This page then tells you what happened, and why.</p>`}`:`<h2>The glass is empty</h2><p>Tap a bottle to pour it in. Then tap a second one.</p>`}
+<h3>Try to make</h3><p style="font-family:var(--hand);font-size:24px;line-height:1.2">${t[0]}</p>
+<h3>Letters after a formula</h3><p>(s) solid, (l) liquid, (g) gas, (aq) dissolved in water</p>
+<p class="words" style="margin-top:16px">${n} of ${Object.keys(ALL).length} reactions found</p></article>`}
+const TASKS=[
+['A light blue solid','You need copper ions and a base.',f=>f.cuso4_naoh||f.caoh_cuso4],
+['Something that turns bright pink','Phenolphthalein is pink in a base.',f=>['naoh','koh','caoh','nh3','na2co3'].some(k=>f[key(k,'phen')])],
+['Bubbles of carbon dioxide','An acid and a carbonate.',f=>Object.keys(f).some(k=>ALL[k][2]==='co2')],
+['Table salt, from an acid and a base','NaCl: the Na comes from the base and the Cl comes from the acid.',f=>f.hcl_naoh],
+['Hydrogen gas','An acid and a metal that is above hydrogen.',f=>Object.keys(f).some(k=>ALL[k][2]==='h2')],
+['Golden yellow rain','Two clear liquids. One has lead, the other has iodide.',f=>f.ki_pb],
+['Silver that grows on copper','The silver must start as ions in a solution.',f=>f.agno3_cu],
+['Copper from a blue liquid','Put a more reactive metal in copper(II) sulfate.',f=>['cuso4_fe','cuso4_zn','cuso4_mg'].some(k=>f[k])],
+['A blue liquid from a black powder','The black powder is a base.',f=>['cuo_hcl','cuo_h2so4','cuo_vin','cuo_hno3'].some(k=>f[k])],
+['A lilac flame','Look for the substance with potassium.',f=>f.fire_ki],
+['A very bright white light','Burn a light, reactive metal.',f=>f.fire_mg],
+['Brown iodine from a clear liquid','Iodide must give its electrons away. Fe³⁺ takes them.',f=>f.fecl3_ki||f.cuso4_ki||f.ki_kmno4],
+['Foam that is full of oxygen','Hydrogen peroxide and a catalyst. Try potassium iodide.',f=>f.h2o2_ki],
+['A deep royal blue','Copper ions and ammonia.',f=>f.cuso4_nh3],
+['A metal that burns lilac on water','Go down group 1: lithium, sodium, then...',f=>f.k_water],
+['Find out why bleach and vinegar must never meet','Here you can put them together and read about it. Never do it at home.',f=>f.bleach_acid]];
+const tick=on=>`<svg viewBox="0 0 30 30" role="img" aria-label="${on?'done':'not done yet'}"><rect x="3" y="3" width="24" height="24" rx="4" fill="#fff" stroke="#17222d" stroke-width="2"/>${on?'<path d="M8 15l5 6 11-15" fill="none" stroke="#d51a70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':''}</svg>`;
+
+// ---- bottles, drawn
+function bottle(k){const s=S[k];
+  if(s.look==='strip')return`<svg viewBox="0 0 54 66" aria-hidden="true"><rect x="14" y="8" width="26" height="54" rx="2" fill="${s.col}" stroke="#17222d" stroke-width="2"/><path d="M19 12v46" stroke="#fff" stroke-width="3" opacity=".6"/><text x="27" y="42" text-anchor="middle" font-size="16" font-weight="700" fill="#17222d">${s.f}</text></svg>`;
+  if(s.look==='ball')return`<svg viewBox="0 0 54 66" aria-hidden="true"><rect x="9" y="14" width="36" height="48" rx="5" fill="#fff" stroke="#17222d" stroke-width="2"/><path d="M10 28h34v29a4 4 0 01-4 4H14a4 4 0 01-4-4z" fill="#f0dd9a"/><path d="M18 44l10-7 10 6-2 13H20z" fill="#c9ced4" stroke="#17222d" stroke-width="1.500"/><rect x="13" y="6" width="28" height="9" rx="2" fill="#17222d"/></svg>`;
+  if(s.g==='drop')return`<svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 24h14v6c8 3 10 8 10 14v13a5 5 0 01-5 5H15a5 5 0 01-5-5V44c0-6 2-11 10-14z" fill="${k==='uni'?'#5fa84a':'#fbe3ee'}" stroke="#17222d" stroke-width="2"/><rect x="18" y="19" width="18" height="7" fill="#17222d"/><path d="M22 19V9a5 5 0 0110 0v10z" fill="#d51a70"/></svg>`;
+  const solid=s.s==='s',c=solid?s.col:s.col===CLEAR?'#d3ebf5':s.col,L=s.f.length,fs=L>7?8.5:L>5?9.5:L>4?10.500:L>3?11.500:13,lab=s.f.replace(/\d/g,d=>'\u2080'.replace(/./,String.fromCharCode(8320+ +d)));
+  return`<svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 9h14v11c7 2 11 7 11 13v24a5 5 0 01-5 5H14a5 5 0 01-5-5V33c0-6 4-11 11-13z" fill="#fff" stroke="#17222d" stroke-width="2"/><path d="M10 ${solid?40:30}h34v27a4 4 0 01-4 4H14a4 4 0 01-4-4z" fill="${c}"/><rect x="18" y="3" width="18" height="8" rx="2" fill="#17222d"/><rect x="9" y="37" width="36" height="16" fill="#fff" stroke="#17222d" stroke-width="1.200"/><text x="27" y="${45+fs*.35}" text-anchor="middle" font-size="${fs}" ${L>4?'textLength="32" lengthAdjust="spacingAndGlyphs"':''} font-weight="700" fill="#17222d" font-family="Atkinson Hyperlegible,sans-serif">${lab}</text></svg>`}
+const CATS=[['acid','Acids'],['base','Bases'],['carb','Carbonates'],['salt','Salts'],['metal','Metals'],['ox','Oxidisers'],['drop','pH drops'],['water','+ Water'],['fire','+ Flame']];
+function shelf(){$('cats').innerHTML=CATS.map(([k,t])=>S[k]?`<button class="do" data-add="${k}">${t}</button>`:`<button data-c="${k}" aria-pressed="${cat===k}">${t}</button>`).join('');
+  $('shelf').innerHTML=Object.keys(S).filter(k=>S[k].g===cat).map(k=>`<button data-add="${k}" class="${inside().includes(k)?'in':''}">${bottle(k)}<span>${name(k)}</span></button>`).join('')}
+function mix(){if(!$('cv')){$('L').innerHTML=`<canvas id="cv" role="img" aria-label="The glass"></canvas><div class="now"><p id="say" aria-live="polite"></p><button class="empty" id="empty">Empty it</button></div><div class="cats" id="cats"></div><div class="shelf" id="shelf"></div><div class="row" style="margin-top:14px"><button data-v="elements">Use any of the 118 elements</button></div><p class="safe">This is a pretend lab. Never mix real chemicals without your teacher.</p>`;size()}
+  shelf();const r=res(),em=$('empty');em.disabled=!inside().length;em.textContent=r&&innerWidth<860?'Read why':'Empty it';em.className='empty'+(r&&innerWidth<860?' why':'');
+  const di=cup.d&&cup.a?react(cup.a,cup.d):null;
+  $('R').innerHTML=(r?noteHTML(cup.a,cup.b,r,{n:fresh}):di?noteHTML(cup.a,cup.d,di,{n:fresh}):startHTML())+(r&&cup.d&&r.ph!=null?`<p class="words" style="margin-top:14px"><b>${cap(S[cup.d].n)}</b> in the glass shows a pH of about ${r.ph}.</p>`:'')+(r||di?`<div class="row">${fresh?`<p style="font-family:var(--hand);font-size:21px;color:var(--pink);flex-basis:100%">New page! ${Object.keys(F).length} of ${Object.keys(ALL).length} found.</p>`:''}<button data-reset>New mix</button></div>`:'');
+  say(r?r.t.replace(/\^(\d*)([+-])/g,''):inside().length?`In the glass: ${inside().map(name).join(' and ')}. Add one more.`:'The glass is empty. Tap a bottle.');scene()}
+function pagesView(){const n=Object.keys(F).length,N=Object.keys(ALL).length;
+  $('L').innerHTML=`<p class="big">${n}<span style="font-size:26px;color:var(--ink)"> of ${N} reactions found</span></p><div style="margin-top:10px">${CHAP.map(([k,t,h])=>{const all=Object.keys(ALL).filter(x=>ALL[x][2]===k),got=all.filter(x=>F[x]).sort((a,b)=>F[a]-F[b]),on=open===k;
+    return`<div class="ch"><button data-ch="${k}" aria-expanded="${on}">${t}<b>${got.length} / ${all.length}</b></button>${on?`<p>How to find more: ${h}.</p><ul>${got.map(x=>`<li><button data-p="${x}">${ALL[x][1]==='fire'?cap(name(ALL[x][0]))+' in the flame':cap(name(ALL[x][0]))+' + '+name(ALL[x][1])}</button></li>`).join('')}</ul>`:''}</div>`}).join('')}</div>`;
+  $('R').innerHTML=sel&&F[sel]?noteHTML(ALL[sel][0],ALL[sel][1],react(ALL[sel][0],ALL[sel][1]))+`<div class="row"><button data-again="${sel}">Mix it again</button></div>`:`<article class="note"><h2>${n?'Choose a page':'No pages yet'}</h2><p>${n?'Tap a chapter, then tap a reaction. Its page opens here.':'Go to Mix and put two things together. When something happens, the book keeps the page.'}</p></article>`}
+function tasksView(){const d=TASKS.filter(t=>t[2](F)).length,row=(t,i)=>`<div class="task">${tick(!!t[2](F))}<div><p>${t[0]}</p>${t[2](F)?'':hints[i]?`<p class="h">${rich(t[1])}</p>`:`<button data-h="${i}">Give me a hint</button>`}</div></div>`;
+  $('L').innerHTML=`<p class="big">${d}<span style="font-size:26px;color:var(--ink)"> of ${TASKS.length} made</span></p><h2 style="font-size:26px;margin-top:12px">Can you make these?</h2>${TASKS.slice(0,8).map(row).join('')}`;
+  $('R').innerHTML=TASKS.slice(8).map((t,i)=>row(t,i+8)).join('')+`<div class="row"><button data-v="mix">Go and mix</button></div>`}
+function dangerView(){const it=n=>Object.keys(DG).filter(k=>DG[k][0]===n&&S[k].g!=='elem').map(k=>`<details><summary>${cap(name(k))}${S[k].f&&S[k].g!=='drop'?` <span style="color:var(--soft)">${f2(S[k].f)}</span>`:''}</summary><p>${rich(DG[k][1])}</p>${DG[k][2]?`<p>${rich(DG[k][2])}</p>`:''}</details>`).join(''),
+  bl=n=>`<div style="margin-bottom:22px"><p style="margin-bottom:4px">${lv(n)}</p>${it(n)}</div>`;
+  $('L').innerHTML=`<h2 style="font-size:32px;color:var(--blue);margin-bottom:6px">How dangerous is each one?</h2><p style="margin-bottom:16px">Tap a name to see why, and what to do.</p>${bl(3)}<p class="words" style="margin:0 0 16px">For every element, look in Elements.</p>`;$('R').innerHTML=bl(2)+bl(1)+bl(0)}
+const KC={"alkali metal": "#ff9d8a", "alkaline earth metal": "#ffc583", "transition metal": "#ffe27a", "other metal": "#c9e08c", "metalloid": "#8fdcb8", "nonmetal": "#86cdf0", "halogen": "#a9b8ff", "noble gas": "#d5b5f5", "lanthanide": "#f8b4d2", "actinide": "#e4bd9c"},E=CH.E;let eln='C',q='';
+const TIP={'alkali metal':'Group 1. It has 1 outer electron and loses it very easily.','alkaline earth metal':'Group 2. It has 2 outer electrons and loses both.','transition metal':'A metal from the middle of the table. Many of these make coloured compounds.','other metal':'A metal that is softer and melts more easily than most transition metals.','metalloid':'Between a metal and a nonmetal.','nonmetal':'It gains or shares electrons.','halogen':'Group 17. It has 7 outer electrons and wants 1 more.','noble gas':'Group 18. Its outer shell is full, so it almost never reacts.','lanthanide':'One of 15 similar metals. They are not all rare, but they are hard to separate.','actinide':'All of these are radioactive.'};
+function atom(e){const n=e.sh.length,st=n>5?17.5:n>3?22:30,r0=n>5?26:32;return`<svg class="atom" viewBox="0 0 300 300" role="img" aria-label="${e.n}: electrons in shells ${e.sh.join(', ')}">${e.sh.map((c,i)=>{const R=r0+st*(i+1)-(n>5?4:6);return`<circle cx="150" cy="150" r="${R}" fill="none" stroke="#7f97a9" stroke-width="1.500"/><g>${Array.from({length:c},(_,j)=>{const a=j/c*6.2832-1.5708;return`<circle cx="${(150+R*Math.cos(a)).toFixed(1)}" cy="${(150+R*Math.sin(a)).toFixed(1)}" r="${n>5?4:5.500}" fill="${i===n-1?'#d51a70':'#0f5cae'}"/>`}).join('')}</g>`}).join('')}<circle cx="150" cy="150" r="${r0-4}" fill="${KC[e.kind]}" stroke="#17222d" stroke-width="2"/><text x="150" y="${n>5?157:158}" text-anchor="middle" font-size="${n>5?20:25}" font-weight="700" fill="#17222d">${e.s}</text></svg>`}
+function elemNote(){const e=E.find(e=>e.s===eln),k=e.k,o=e.sh[e.sh.length-1],exp=e.z>=104;return`<article class="note"><p class="mixd">${lv(DG[k][0])}${cap(e.kind)}${exp?', but nobody has been able to test it':''}</p><h2>${e.n} <span style="color:var(--ink)">${e.s}</span></h2>
+<div class="el"><div>${atom(e)}</div><div><dl class="fx"><dt>Atomic number</dt><dd>${e.z}</dd><dt>Protons and electrons</dt><dd>${e.z} and ${e.z}</dd><dt>Electron shells</dt><dd>${e.sh.join(', ')}</dd><dt>Atomic mass</dt><dd>${e.ra&&e.m===Math.round(e.m)?`about ${e.m}`:e.m}</dd><dt>Group</dt><dd>${e.g&&!(e.z>=57&&e.z<=71)&&!(e.z>=89&&e.z<=103)?e.g:'no group number'}</dd><dt>Period</dt><dd>${e.p}</dd><dt>At room temperature</dt><dd>${e.st==='?'?'nobody has seen enough of it':e.st}</dd></dl>
+<h3>What is it for?</h3><p>${rich(e.use)}</p><h3>What kind of element?</h3><p>${TIP[e.kind]}${exp?' Scientists expect this from its place in the table.':''}</p><h3>Is it dangerous?</h3><p>${lv(DG[k][0])}${rich(DG[k][1])}</p>
+<h3>Test it in the glass</h3>${tests(k)}<div class="row"><button data-up>Back to the table</button></div></div></div></article>`}
+const hits=()=>{const t=q.trim().toLowerCase();if(!t)return'';const m=E.filter(e=>e.n.toLowerCase().startsWith(t)||e.s.toLowerCase()===t||String(e.z)===t).slice(0,6);return m.length?m.map(e=>`<button data-e="${e.s}">${e.z} ${e.n}</button>`).join(''):'<p class="words">No element with this name.</p>'};
+function elemView(){const at=(e)=>e.z>=57&&e.z<=71?[9,e.z-53]:e.z>=89&&e.z<=103?[10,e.z-85]:[e.p,e.g];
+  $('L').innerHTML=`<h2 style="font-size:32px;color:var(--blue)">All 118 elements</h2><p>Tap one. On a phone, slide the table to the left.</p><input class="find" id="find" type="search" autocomplete="off" placeholder="Find: gold, Au or 79" aria-label="Find an element"><div class="hit" id="hit"></div>
+  <div class="pt" id="pt"><div>${E.map(e=>{const[y,x]=at(e);return`<button data-e="${e.s}" aria-pressed="${e.s===eln}" aria-label="${e.n}" style="background:${KC[e.kind]};grid-area:${y}/${x}">${e.z}<b>${e.s}</b></button>`}).join('')}<i style="grid-area:6/3">57 to 71</i><i style="grid-area:7/3">89 to 103</i><i style="grid-area:8/1;min-height:14px;border:0"></i></div></div><div class="kk">${Object.entries(KC).map(([k,c])=>`<span style="--c:${c}">${cap(k)}</span>`).join('')}</div>`;
+  $('find').value=q;$('find').oninput=()=>{q=$('find').value;$('hit').innerHTML=hits()};$('hit').innerHTML=hits();$('R').innerHTML=elemNote()}
+function pick(s){eln=s;document.querySelectorAll('#pt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===s));$('R').innerHTML=elemNote();const b=$('pt').querySelector(`[data-e=${s}]`),p=$('pt');p.scrollTo({left:b.offsetLeft-p.clientWidth/2,behavior:still?'auto':'smooth'});$('R').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}
+function view(){$('spread').classList.toggle('wide',V==='elements');document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));V==='mix'?mix():V==='pages'?pagesView():V==='danger'?dangerView():V==='elements'?elemView():tasksView()}
+function turn(v){if(v===V)return;V=v;view();if(!still){const l=document.createElement('div');l.className='leaf';l.onanimationend=()=>l.remove();$('spread').append(l)}scrollTo({top:0})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.v)turn(d.v);else if(d.t){const k=d.k||cup.a;turn('mix');cup={a:k,b:null,d:null};cat=S[k].g==='metal'?'metal':cat;add(d.t);if(innerWidth<860)scrollTo({top:0})}else if(d.e)pick(d.e);else if('up' in d)$('L').scrollIntoView({behavior:still?'auto':'smooth'});else if(d.add)add(d.add);else if(d.c){cat=d.c;shelf()}
+  else if(b.classList.contains('why'))$('R').scrollIntoView({behavior:still?'auto':'smooth'});
+  else if(b.id==='empty'||'reset' in d){cup={a:null,b:null,d:null};fresh=false;P.length=0;mix();if(innerWidth<860)scrollTo({top:0,behavior:'smooth'})}
+  else if(d.ch){open=open===d.ch?null:d.ch;pagesView()}
+  else if(d.p){sel=d.p;pagesView();if(innerWidth<860)$('R').scrollIntoView({behavior:'smooth'})}
+  else if(d.again){const[a,x]=ALL[d.again];turn('mix');cup={a,b:null,d:null};add(x)}
+  else if(d.h){hints[d.h]=1;tasksView()}});
+
+// ---- the glass, drawn on a canvas
+let cx,W=0,H=0,t0=0,T=null,cur={},P=[],pr=null,raf=0,last=0,tgt={};
+function size(){const c=$('cv');if(!c)return;const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);W=r.width;H=r.height;c.width=W*d;c.height=H*d;cx=c.getContext('2d');cx.scale(d,d)}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(Math.round)},${a})`;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// the aim of the scene: where every value should go
+function scene(){const r=res(),x=cup.a&&S[cup.a],y=cup.b&&S[cup.b],wet=s=>s&&(s.s==='aq'||s.s==='l');
+  const n=(wet(x)?1:0)+(wet(y)?1:0)+(cup.d&&!wet(x)&&!wet(y)?.35:0),base=r&&r.liq?r.liq:wet(x)&&(!y||!wet(y))?x.col:wet(y)&&!wet(x)?y.col:wet(x)?(x.col!==CLEAR?x.col:y.col):CLEAR;
+  const both=x&&y&&x.s==='s'&&y.s==='s',so=both?y:[x,y].find(s=>s&&(s.s==='s'||s.s==='g'));
+  tgt={fire:cup.b==='fire'&&!(r&&(r.boil||r.k==='stop')),under:cup.b==='fire',bad:r?.k==='stop',cloud:r?.cloud,flash:r?.flash,boil:r?.boil,lev:n?[.0,.4,.62][Math.ceil(n)]*(n===.35?.4:1):0,col:hex(dye(base)),strong:base!==CLEAR||(cup.d&&dye(base)!==base)?1:0,ppt:r?.ppt?hex(r.ppt):null,gas:r?.gas||0,foam:r?.foam,so,so2:x&&y&&x.s==='s'&&y.s==='s'?x:null,eat:r?.eat,coat:r?.coat,ball:r?.ball,heat:r?.heat,fs:r?.fs||1,flame:r?.flame,left:r?.left,sparks:r?.sparks,sub:r?.sub,src:x};
+  if(!cur.col||!cur.lev)cur={lev:0,col:tgt.col,strong:tgt.strong,cloud:0,pile:0,eat:0,coat:0,foam:0,fire:0,...{}};
+  if(!cup.b){cur.cloud=cur.pile=cur.eat=cur.coat=cur.foam=cur.fire=0}
+  if(cup.a==='bleach'&&cup.d&&!cup.b&&!still){cur.col=hex(cup.d==='uni'?'#2470b5':'#ec2f8c');cur.strong=1}
+  T=performance.now();if(still){Object.assign(cur,{lev:tgt.lev,col:tgt.col,strong:tgt.strong,pile:tgt.ppt?1:0,eat:tgt.eat?.6:0,coat:tgt.coat?1:0,fire:tgt.fire?1:0});draw(1e4,0)}else if(!raf){last=T;raf=requestAnimationFrame(loop)}}
+function pour(k){pr=still||k==='fire'?null:{k,t:performance.now()}}
+function loop(n){raf=0;if(!$('cv')||V!=='mix')return;const dt=Math.min(.05,(n-last)/1e3);last=n;const s=(n-T)/1e3;step(dt,s);draw(s,n/1e3);raf=requestAnimationFrame(loop)}
+function step(dt,s){const g=k=>1-Math.exp(-dt*k),go=s>.55;
+  cur.lev+=(tgt.lev-cur.lev)*g(3);if(go||!cup.b){cur.col=mixc(cur.col,tgt.col,g(1.5));cur.strong+=(tgt.strong-cur.strong)*g(1.5)}
+  if(go){if(tgt.ppt){cur.cloud+=((s<3?.75:.12)-cur.cloud)*g(s<3?1.6:.35);if(s>1.5)cur.pile+=(1-cur.pile)*g(.4)}
+    if(tgt.coat)cur.coat+=(1-cur.coat)*g(.6);if(tgt.eat)cur.eat+=((tgt.gas>2||!tgt.gas?1:.75)-cur.eat)*g(tgt.gas?tgt.gas*.12+.06:.25);if(tgt.ball)cur.eat+=(1-cur.eat)*g(tgt.flash===1?3:.22);
+    cur.foam+=((tgt.foam&&s<4.500?1:0)-cur.foam)*g(tgt.foam&&s<4.500?3:.8);if(tgt.fire)cur.fire+=(1-cur.fire)*g(2)}
+  const B=box(),live=go&&cur.lev>.05;
+  let rate=live?(tgt.gas*22*(tgt.foam?Math.max(.12,1-s/7):Math.max(.12,1-cur.eat)))+(tgt.boil?40:0):0;
+  if(live&&Math.random()<rate*dt){const src=tgt.so&&!tgt.boil&&!tgt.ball;P.push({k:'b',x:src?B.x+rnd(-26,26):B.x+rnd(-B.w*.44,B.w*.44),y:tgt.ball?B.surf+4:src?B.bot-rnd(6,50):B.bot-rnd(4,B.lh*.8),r:rnd(1.5,tgt.boil?6:4.200),v:rnd(40,90)})}
+  if(live&&tgt.ppt&&s<4&&Math.random()<70*dt)P.push({k:'p',x:B.x+rnd(-B.w*.46,B.w*.46),y:rnd(B.surf+6,B.bot-20),r:rnd(1.5,3.500),v:rnd(18,42)});
+  if(live&&tgt.so?.look==='gas'&&!tgt.bad&&s<9&&Math.random()<26*dt)P.push({k:'b',x:B.x+rnd(-14,14),y:B.bot-8,r:rnd(2,5),v:rnd(50,90)});
+  if(tgt.boil&&go&&Math.random()<14*dt)P.push({k:'s',x:B.x+rnd(-50,50),y:B.surf,r:rnd(8,16),v:rnd(24,44),a:.35});
+  if(tgt.cloud&&go&&s<14&&Math.random()<16*dt)P.push({k:'c',x:B.x+rnd(-B.w*.4,B.w*.4),y:Math.min(B.surf,B.bot-20),r:rnd(9,18),v:rnd(18,34),a:.62});
+  if(tgt.sparks&&go&&Math.random()<90*dt){const a=rnd(-2.900,-.2),v=rnd(80,230);P.push({k:'k',x:W/2,y:H*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.3,.8)})}
+  P=P.filter(p=>{if(p.k==='b'){p.y-=p.v*dt;p.x+=Math.sin(p.y/9)*.35;return p.y>B.surf}if(p.k==='p'){p.y+=p.v*dt;return p.y<B.bot-cur.pile*16}if(p.k==='s'||p.k==='c'){p.y-=p.v*dt;p.r+=dt*9;p.a-=dt*(p.k==='c'?.11:.16);return p.a>0}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.l-=dt;return p.l>0})}
+function box(){const h=H-46,w=Math.min(W*.56,h*.92),bot=H-16-(tgt.under?26:0),lh=(h-30)*cur.lev;return{x:W/2,w,h:h-(tgt.under?26:0),bot,top:bot-h+(tgt.under?26:0),lh,surf:bot-lh}}
+const INK='#17222d';
+function solid(s,B,tm){if(s.look==='gas'){if(cur.lev>.03)return;const c=s.col==='#ffffff'?[120,160,190]:mixc(hex(s.col),[90,90,20],.15);for(let i=0;i<34;i++){const a=i*2.400,x=B.x+Math.sin(tm*.7+a)*B.w*.42*((i*.618)%1),y=B.bot-14-((i*.7549+tm*.03*(1+i%3))%1)*(B.h-30);cx.fillStyle=css(c,.75);cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()}return}const o=tgt.so2&&s===tgt.so2?-46:tgt.so2?40:0;cx.save();cx.lineWidth=2;cx.strokeStyle=INK;
+  if(s.look==='strip'){const k=1-cur.eat*.8,w=30*Math.max(.35,k),h=B.h*.56*Math.max(.3,k);cx.globalAlpha=cur.eat>.96?0:1;cx.translate(B.x+o,B.bot-5);cx.rotate(.16+(o?-.1:0));cx.fillStyle=s.col;cx.beginPath();cx.roundRect(-w/2,-h,w,h,3);cx.fill();cx.stroke();cx.fillStyle='#fff8';cx.fillRect(-w/2+4,-h+5,3,h-12);
+    if(cur.coat>.02){const inL=Math.min(h,B.lh+4);cx.globalAlpha=Math.min(1,cur.coat*1.2);cx.fillStyle=tgt.coat;cx.beginPath();const N=16;for(let i=0;i<N*2;i++){const e=i<N,y=-(e?i:2*N-1-i)/(N-1)*inL,b=(3+5*Math.abs(Math.sin(i*2.700)))*cur.coat;cx.lineTo((e?-1:1)*(w/2+b),y)}cx.closePath();cx.fill();cx.lineWidth=1.500;cx.stroke()}}
+  else if(s.look==='ball'){if(cur.eat<.95){const wet=cur.lev>.05,r=15*(1-cur.eat*.8),x=B.x+(tgt.ball&&!still?Math.sin(tm*4)*B.w*.3*Math.sin(tm*1.300+1):o),y=wet&&(!s.e||tgt.ball)?B.surf-r*.35:B.bot-r-4;cx.fillStyle='#dfe4e8';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(x-r*.3,y-r*.35,r*.25,0,7);cx.fill()}}
+  else{const k=1-cur.eat;if(k>.05){cx.fillStyle=s.col;if(s.look==='powder'){cx.beginPath();cx.moveTo(B.x+o-58*k,B.bot-3);cx.quadraticCurveTo(B.x+o,B.bot-44*k,B.x+o+58*k,B.bot-3);cx.closePath();cx.fill();cx.stroke()}else for(const[a,b,r]of[[-28,13,15],[4,14,17],[33,11,13],[-10,33,14],[18,32,12]]){const q=r*Math.max(.25,k);cx.beginPath();for(let i=0;i<7;i++){const an=i/7*6.283+a;cx.lineTo(B.x+o+a*k+Math.cos(an)*q*(.85+.15*Math.sin(i*5+a)),B.bot-4-b*k+Math.sin(an)*q*.85)}cx.closePath();cx.fill();cx.stroke()}}}
+  cx.restore()}
+function flameAt(x,y,s,c,tm){for(const[k,a]of[[1,.45],[.68,.75],[.36,1]]){const h=s*k*(1+.06*Math.sin(tm*17+k*5)),w=s*.3*k,q=Math.sin(tm*9+k*3)*s*.03;cx.fillStyle=k<.5?'#ffffff':css(c,a);cx.globalAlpha=k<.5?.8:1;cx.beginPath();cx.moveTo(x-w,y);cx.bezierCurveTo(x-w*1.300,y-h*.45,x-w*.3+q,y-h*.6,x+q,y-h);cx.bezierCurveTo(x+w*.3+q,y-h*.6,x+w*1.300,y-h*.45,x+w,y);cx.closePath();cx.fill()}cx.globalAlpha=1}
+function draw(s,tm){cx.clearRect(0,0,W,H);cx.lineJoin='round';
+  if(tgt.fire)return burner(s,tm);
+  const B=box(),l=B.x-B.w/2,r=B.x+B.w/2;
+  cx.fillStyle='#17222d22';cx.beginPath();cx.ellipse(B.x,H-13,B.w*.56,8,0,0,7);cx.fill();
+  if(tgt.under)for(const d of[-34,0,34])flameAt(B.x+d,H-8,34,hex('#5aa7ff'),tm+d);
+  const glass=()=>{cx.beginPath();cx.moveTo(l-7,B.top-3);cx.quadraticCurveTo(l,B.top,l,B.top+10);cx.lineTo(l,B.bot-16);cx.quadraticCurveTo(l,B.bot,l+16,B.bot);cx.lineTo(r-16,B.bot);cx.quadraticCurveTo(r,B.bot,r,B.bot-16);cx.lineTo(r,B.top+10);cx.quadraticCurveTo(r,B.top,r+7,B.top-3)};
+  glass();cx.fillStyle='#ffffffcc';cx.fill();
+  if(tgt.so&&cur.lev<.03)solid(tgt.so,B,tm);if(tgt.so2)solid(tgt.so2,B,tm);
+  if(cur.lev>.02){cx.save();glass();cx.clip();
+    const a=.42+.48*cur.strong,g=cx.createLinearGradient(l,0,r,0),c=cur.col,dk=mixc(c,[10,30,60],.22);g.addColorStop(0,css(dk,a));g.addColorStop(.25,css(c,a));g.addColorStop(.7,css(c,a));g.addColorStop(1,css(dk,a));
+    const back=()=>{cx.fillStyle=g;cx.beginPath();cx.moveTo(l,B.bot);cx.lineTo(l,B.surf);const wv=tgt.boil?4:s<2.500?3*(1-s/2.500):.6;for(let i=0;i<=16;i++)cx.lineTo(l+B.w*i/16,B.surf+Math.sin(i*.9+tm*6)*wv);cx.lineTo(r,B.bot);cx.closePath();cx.fill()};
+    cx.fillStyle='#fff';cx.fillRect(l,B.surf,B.w,B.lh);back();
+    if(pr&&cur.lev>.05){const q=(performance.now()-pr.t)/1e3;if(q<2.500&&S[pr.k].col&&S[pr.k].s!=='s'){cx.globalAlpha=Math.max(0,.5*(1-q/2.500));cx.fillStyle=S[pr.k].col===CLEAR?'#ffffff':S[pr.k].col;for(let i=0;i<5;i++){const an=tm*1.600+i*1.260;cx.beginPath();cx.ellipse(B.x+Math.cos(an)*B.w*.24*q,B.surf+B.lh*(.2+.13*i)+Math.sin(an)*8,30+q*18,9+q*5,an*.4,0,7);cx.fill()}cx.globalAlpha=1}}
+    if(cur.cloud>.01&&tgt.ppt){cx.fillStyle=css(tgt.ppt,cur.cloud);cx.fillRect(l,B.surf,B.w,B.lh)}
+    if(tgt.so)solid(tgt.so,B,tm);
+    if(cur.pile>.01&&tgt.ppt){cx.fillStyle=css(tgt.ppt);cx.strokeStyle='#17222d66';cx.lineWidth=1.500;cx.beginPath();cx.moveTo(l-4,B.bot+3);const h=cur.pile*30;for(let i=0;i<=20;i++)cx.lineTo(l+B.w*i/20,B.bot-h*(.7+.3*Math.sin(i*.33))-Math.sin(i*3.100)*1.500);cx.lineTo(r+4,B.bot+3);cx.closePath();cx.fill();cx.stroke()}
+    for(const p of P){if(p.k==='b'){cx.fillStyle='#ffffffb0';cx.strokeStyle='#17222d55';cx.lineWidth=1;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.stroke()}if(p.k==='p'){cx.fillStyle=css(tgt.ppt||[255,255,255]);cx.strokeStyle='#17222d40';cx.lineWidth=.8;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();cx.stroke()}}
+    if(cur.foam>.02){const h=cur.foam*(B.surf-B.top)*.55;for(let i=0;i<46;i++){const x=l+B.w*((i*.7549)%1),y=B.surf+4-h*Math.pow((i*.5698)%1,1.3),q=6+(i%5)*1.700;cx.fillStyle='#fff';cx.strokeStyle='#17222d44';cx.lineWidth=1;cx.beginPath();cx.arc(x,y+Math.sin(tm*3+i)*1.500,q,0,7);cx.fill();cx.stroke()}}
+    cx.restore();cx.strokeStyle='#17222d66';cx.lineWidth=1.500;cx.beginPath();cx.ellipse(B.x,B.surf,B.w/2,5,0,0,3.1416);cx.stroke()}
+  if(pr){const q=(performance.now()-pr.t)/1e3,o=S[pr.k];if(q<1.250){const up=Math.min(1,q/.25)*Math.min(1,(1.250-q)/.25);if(o.s==='s'){}else{const n=o.g==='drop';cx.save();cx.globalAlpha=up;if(n){cx.fillStyle=pr.k==='uni'?'#5fa84a':'#f3b7d2';for(let i=0;i<3;i++){const y=B.top+((q*1.400+i*.33)%1)*(B.surf-B.top);cx.beginPath();cx.arc(B.x,y,4.500,0,7);cx.fill()}}else{cx.strokeStyle=o.col===CLEAR?'#b9dcec':o.col;cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(B.x+36,4);cx.quadraticCurveTo(B.x+6,8,B.x+4,B.surf);cx.stroke()}cx.restore()}}else pr=null}
+  glass();cx.strokeStyle=INK;cx.lineWidth=3;cx.stroke();cx.lineWidth=2;cx.strokeStyle='#17222daa';for(let i=1;i<6;i++){const y=B.bot-B.h*.14*i;cx.beginPath();cx.moveTo(r-4,y);cx.lineTo(r-(i%2?16:26),y);cx.stroke()}
+  cx.strokeStyle='#ffffffd0';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(l+13,B.top+24);cx.lineTo(l+13,B.bot-30);cx.stroke();
+  for(const p of P)if(p.k==='s'){cx.fillStyle=`rgba(120,150,175,${p.a})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  for(const p of P)if(p.k==='c'){cx.fillStyle=css(hex(tgt.cloud||'#cccccc'),p.a);cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+  if(tgt.flash===.6&&s>.9&&cur.eat<.9&&!still)flameAt(B.x+Math.sin(tm*4)*B.w*.3*Math.sin(tm*1.300+1),B.surf-6,54*(1-cur.eat*.6),hex('#b48cff'),tm);
+  if(tgt.flash===1&&s>.7&&s<2.2&&!still){const k=(s-.7)/1.5,R=H*(.2+k*.7),g=cx.createRadialGradient(B.x,B.bot-50,2,B.x,B.bot-50,R),a=1-k;g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.4,`rgba(255,196,60,${a*.9})`);g.addColorStop(.75,`rgba(235,80,20,${a*.6})`);g.addColorStop(1,'rgba(235,80,20,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  if(tgt.bad){
+    const z=Math.min(1,Math.max(0,(s-1)/.4)),q=46*(z+(z<1?.15*Math.sin(z*3.14):0)),X=B.x,Y0=B.top+66;if(z>0){cx.lineJoin='round';cx.lineWidth=9;cx.strokeStyle='#b3171d';cx.fillStyle='#fff';cx.beginPath();cx.moveTo(X,Y0-q);cx.lineTo(X+q,Y0+q*.75);cx.lineTo(X-q,Y0+q*.75);cx.closePath();cx.fill();cx.stroke();cx.fillStyle=INK;cx.beginPath();cx.roundRect(X-q*.09,Y0-q*.38,q*.18,q*.6,3);cx.fill();cx.beginPath();cx.arc(X,Y0+q*.45,q*.11,0,7);cx.fill()}}
+  if(tgt.heat&&s>1&&s<9){cx.globalAlpha=Math.min(1,s-1)*Math.min(1,9-s);cx.strokeStyle='#e0402a';cx.lineWidth=3.500;cx.lineCap='round';for(const d of[-1,1])for(let i=0;i<2;i++){const x=B.x+d*(B.w/2+18+i*13);cx.beginPath();for(let j=0;j<=12;j++)cx.lineTo(x+Math.sin(j*.8+tm*4)*4,B.bot-34-j*5);cx.stroke()}cx.globalAlpha=1}}
+function burner(s,tm){const x=W/2,by=H-14,ty=H*.66,c=hex(tgt.flame||'#5aa7ff'),k=Math.min(1,s/1.500),now=mixc(hex('#5aa7ff'),c,k),bright=tgt.src===S.mg;
+  if(bright&&k>.6){const g=cx.createRadialGradient(x,H*.36,4,x,H*.36,H*.5);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ffe98a');g.addColorStop(1,'#ffe98a00');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+  cx.fillStyle=INK;cx.beginPath();cx.roundRect(x-46,by-12,92,12,5);cx.fill();cx.fillStyle='#8d99a4';cx.strokeStyle=INK;cx.lineWidth=2.500;cx.beginPath();cx.roundRect(x-11,ty,22,by-12-ty,2);cx.fill();cx.stroke();cx.fillStyle='#c8733a';cx.fillRect(x-15,by-34,30,10);cx.strokeRect(x-15,by-34,30,10);
+  cx.save();cx.shadowColor=css(now,.8);cx.shadowBlur=18;flameAt(x,ty,H*.56*(1+(tgt.fs-1)*k),now,tm);cx.restore();if(tgt.src?.look==='gas')return;
+  const y=H*.42,x2=W-8;cx.strokeStyle=INK;cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(x+24,y+5);cx.lineTo(x2,y-14);cx.stroke();
+  if(tgt.sub==='flame'){cx.lineWidth=3;cx.beginPath();cx.arc(x+14,y+5,10,0,7);cx.stroke();cx.fillStyle=css(now);cx.beginPath();cx.arc(x+14,y+5,6,0,7);cx.fill()}
+  else{const a=hex(tgt.src===S.cuso4?'#2f93e6':tgt.src===S.nahco3?'#fbfbfb':tgt.src?.col||'#cccccc'),z=tgt.left?hex(tgt.left):a,m=mixc(a,z,Math.min(1,Math.max(0,(s-1)/3)));cx.fillStyle='#aeb8c0';cx.lineWidth=2.500;cx.beginPath();cx.moveTo(x-26,y);cx.quadraticCurveTo(x,y+26,x+26,y);cx.closePath();cx.fill();cx.stroke();cx.fillStyle=css(m);cx.beginPath();cx.moveTo(x-21,y);cx.quadraticCurveTo(x,y-26,x+21,y);cx.closePath();cx.fill();cx.lineWidth=1.500;cx.stroke()}
+  for(const p of P)if(p.k==='k'){cx.strokeStyle='#e8730c';cx.lineWidth=2.500;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*.04,p.y-p.vy*.04);cx.stroke()}}
+// marbled cover
+$('book').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><filter id="m" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".022" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .93 0 0 0 0 .95 0 0 0 0 .97 9 9 0 0 -5.6"/></filter><rect width="320" height="320" filter="url(#m)"/></svg>')}")`;
+addEventListener('resize',()=>{if($('cv')){size();if(still)draw(1e4,0)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf&&!still&&V==='mix'){last=performance.now();raf=requestAnimationFrame(loop)}});
+window.claude?.hot?.snapshot?.(()=>({V,cup,cat,sel,open,eln}));
+const boot=d=>{if(d?.cup){({V,cup,cat,sel,open,eln='C'}=d)}view();link()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script></body></html>
